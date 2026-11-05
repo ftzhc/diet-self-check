@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>食事チェック｜福岡天神頭痛と肺のクリニック</title>
+<style>
+/* ===== 色やサイズの設定（ここを変えると見た目が変わります） ===== */
+:root {
+  --bg: #f6f8f4;          /* 画面の背景（明るいクリーム色） */
+  --card: #ffffff;        /* カードの背景 */
+  --text: #1f2a2e;        /* 文字の色 */
+  --muted: #5b6b70;       /* 補足の文字の色 */
+  --main: #2a7d78;        /* メインの色（落ち着いた青緑） */
+  --main-dark: #1f5f5b;
+  --main-light: #e3f1ef;
+  --good: #2e7d32;        /* よいところ ◎ */
+  --good-bg: #edf7ee;
+  --warn: #c0581e;        /* 見直したいところ ▲ */
+  --warn-bg: #fdf1e8;
+  --info: #3a5f8f;        /* 腎臓の病気のお知らせ */
+  --info-bg: #eaf0f8;
+  --line: #d9e0dd;
+  --radius: 16px;
+  --font-size: 19px;      /* 基本の文字の大きさ */
+}
+* { box-sizing: border-box; }
+html { font-size: var(--font-size); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", "BIZ UDPGothic", sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; }
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+}
+header.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0 12px;
+}
+header.top .brand {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+header.top .brand strong {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--main-dark);
+}
+.progress-text {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--main-dark);
+  white-space: nowrap;
+}
+.progress-bar {
+  height: 10px;
+  background: #dfe7e4;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 0 0 20px;
+}
+.progress-bar > div {
+  height: 100%;
+  background: var(--main);
+  border-radius: 5px;
+  transition: width 0.3s ease;
+}
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  margin-bottom: 16px;
+}
+h1 { font-size: 1.7rem; margin: 0 0 12px; color: var(--main-dark); line-height: 1.35; }
+h2 { font-size: 1.35rem; margin: 0 0 12px; line-height: 1.4; }
+h3 { font-size: 1.1rem; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: 0.95rem; }
+.note { font-size: 0.95rem; color: var(--muted); margin-top: 8px; }
+
+/* ===== ボタン ===== */
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: 16px 20px;
+  margin: 0 0 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+}
+.btn:active { transform: scale(0.99); }
+.btn:focus-visible { outline: 4px solid #8fd0c9; outline-offset: 2px; }
+.btn.primary {
+  background: var(--main);
+  border-color: var(--main);
+  color: #fff;
+  text-align: center;
+  font-size: 1.25rem;
+}
+.btn.primary:hover { background: var(--main-dark); }
+.btn.secondary {
+  background: #fff;
+  border-color: var(--main);
+  color: var(--main-dark);
+  text-align: center;
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  text-align: center;
+  min-height: 52px;
+  text-decoration: underline;
+  font-weight: normal;
+}
+.btn.option { padding-left: 56px; position: relative; }
+.btn.option::before {
+  content: "";
+  position: absolute;
+  left: 18px; top: 50%;
+  width: 24px; height: 24px;
+  margin-top: -12px;
+  border: 2px solid #9aa9a6;
+  border-radius: 50%;
+  background: #fff;
+}
+.btn.option.selected { border-color: var(--main); background: var(--main-light); }
+.btn.option.selected::before {
+  border-color: var(--main);
+  background: var(--main);
+  box-shadow: inset 0 0 0 5px #fff;
+}
+.btn.toggle { padding-left: 60px; position: relative; }
+.btn.toggle::before {
+  content: "";
+  position: absolute;
+  left: 18px; top: 50%;
+  width: 26px; height: 26px;
+  margin-top: -13px;
+  border: 2px solid #9aa9a6;
+  border-radius: 6px;
+  background: #fff;
+}
+.btn.toggle.selected { border-color: var(--main); background: var(--main-light); }
+.btn.toggle.selected::before {
+  border-color: var(--main);
+  background: var(--main);
+}
+.btn.toggle.selected::after {
+  content: "";
+  position: absolute;
+  left: 27px; top: 50%;
+  width: 7px; height: 14px;
+  margin-top: -10px;
+  border: solid #fff;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+.btn.toggle.kidney { border-style: dashed; }
+.btn.toggle.kidney.selected { border-style: solid; border-color: var(--info); background: var(--info-bg); }
+.btn.toggle.kidney.selected::before { border-color: var(--info); background: var(--info); }
+.btn-row { display: flex; gap: 12px; margin-top: 8px; }
+.btn-row .btn { flex: 1; margin: 0; }
+.btn-row .btn.back { flex: 0 0 34%; }
+.btn-row .next-hint {
+  flex: 1;
+  margin: 0;
+  align-self: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ===== 結果画面 ===== */
+.first-card {
+  background: var(--main);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 14px rgba(42,125,120,0.35);
+}
+.first-card .label {
+  font-size: 1rem;
+  opacity: 0.95;
+  margin-bottom: 6px;
+}
+.first-card .big {
+  font-size: 1.5rem;
+  font-weight: bold;
+  line-height: 1.45;
+  margin: 0;
+}
+.first-card .why {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  opacity: 0.95;
+}
+.kidney-card {
+  background: var(--info-bg);
+  border: 2px solid var(--info);
+  color: #1e3a5f;
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  margin: 24px 0 10px;
+  color: var(--main-dark);
+}
+.section-title .tag {
+  font-size: 0.85rem;
+  background: var(--main-light);
+  color: var(--main-dark);
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-weight: normal;
+}
+.result-list { list-style: none; margin: 0; padding: 0; }
+.result-list li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.result-list li:first-child { border-top: none; padding-top: 4px; }
+.result-list .mark {
+  flex: 0 0 auto;
+  font-size: 1.4rem;
+  line-height: 1.3;
+  font-weight: bold;
+}
+.result-list .body { flex: 1; }
+.result-list .body .main-text { font-weight: bold; }
+.result-list .body .answer { font-size: 0.9rem; color: var(--muted); }
+.result-list .body .tip {
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: #fff8ef;
+  border-left: 4px solid var(--warn);
+  border-radius: 6px;
+  font-size: 1rem;
+}
+.result-list .body .tip.doctor {
+  background: var(--info-bg);
+  border-left-color: var(--info);
+}
+.card.good-card { border-left: 8px solid var(--good); }
+.card.warn-card { border-left: 8px solid var(--warn); }
+.card.good-card h3 { color: var(--good); }
+.card.warn-card h3 { color: var(--warn); }
+.result-list .mark.good { color: var(--good); }
+.result-list .mark.warn { color: var(--warn); }
+.empty { color: var(--muted); font-size: 1rem; margin: 0; }
+.staff-note {
+  background: var(--main-light);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 1.15rem;
+  color: var(--main-dark);
+  margin: 24px 0 16px;
+}
+.summary-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.chip {
+  background: var(--main-light);
+  color: var(--main-dark);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.95rem;
+  font-weight: bold;
+}
+.chip.kidney { background: var(--info-bg); color: var(--info); }
+footer.foot {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+footer.foot p { margin: 0 0 4px; }
+.hidden { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+@media (max-width: 380px) {
+  html { font-size: 17px; }
+  .app { padding: 12px 12px 24px; }
+  .card { padding: 16px; }
+}
+@media (min-width: 760px) {
+  html { font-size: 21px; }
+}
+@media print {
+  body { background: #fff; }
+  .btn, .no-print { display: none !important; }
+  .card, .first-card { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><strong>食事チェック</strong>福岡天神頭痛と肺のクリニック</div>
+    <div class="progress-text" id="progressText" aria-live="polite"></div>
+  </header>
+  <div class="progress-bar hidden" id="progressBar" aria-hidden="true"><div id="progressFill" style="width:0%"></div></div>
+
+  <!-- 画面の中身はここに JavaScript で描きます -->
+  <main id="screen" aria-live="polite"></main>
+
+  <footer class="foot" id="footer"></footer>
+</div>
+<script>
+/* =====================================================================
+   食事チェック：質問・選択肢・助言・判定のルールは、すべてこの DATA にまとめています。
+   文章を直したいときは、ここだけを直せば画面に反映されます。
+
+   ■ 書き方のきまり
+   - 文字列は "..."（半角の二重引用符）で囲みます。中に " を使うときは「」に置きかえてください。
+   - 項目のあいだは , （半角カンマ）で区切ります。最後の項目のあとにカンマがあっても大丈夫です。
+   - // から行末まではメモ（コメント）です。プログラムには影響しません。
+
+   ■ 質問（questions）の各項目の意味
+     id        : 質問の名前。他と重ならない半角英数字にします（例 "ht_soup"）。
+     for       : どの人に出す質問か。"common"＝全員、それ以外は病名の id（複数なら ["dm","dl"]）。
+     text      : 質問の文。
+     note      : 質問の下に小さく出す補足（なければ省略できます）。
+     options   : 選択肢（3〜4つ）。label＝ボタンの文字、level＝判定。
+                   level "good"   → 「よいところ ◎」に出ます
+                   level "mid"    → 「見直したいところ ▲」に出ます（重さは review の半分）
+                   level "review" → 「見直したいところ ▲」に出ます
+     good      : ◎のときに出す文。
+     review    : ▲のときに出す文。
+     mid       : "mid" のときに出す文（なければ review の文を使います）。
+     tip       : ▲のときに添える「すぐにできるひと工夫」（1つ）。
+     priority  : 大事さ（数字が大きいほど「まず1つ取り組むこと」に選ばれやすい）。1〜5くらい。
+     boost     : 選んだ病名ごとに priority に足す数（例 { dm: 3 } は、2型糖尿病の人なら 3 を足す）。
+     kidney    : 腎臓の病気・透析にチェックがあるときの扱い。
+                   "skip"  → 質問を出さず、結果にも出しません
+                            （たんぱく質・カリウム・水分を増やす助言になるものに使います）。
+                   省略     → ふつうに出します。
+     kidneyTip : 腎臓の病気・透析にチェックがあるときに、tip のかわりに出す文
+                 （この文が出る項目は「まず1つ取り組むこと」には選びません）。
+
+   ■ 「まず1つ取り組むこと」の選び方
+     ▲になった項目のうち、(priority ＋ 選んだ病名の boost) × (review なら 2、mid なら 1) が
+     いちばん大きいものを 1 つだけ選びます。同点なら、質問の順番が早いものを選びます。
+   ===================================================================== */
+const DATA = {
+
+  // ---------- 画面の下に出す情報 ----------
+  meta: {
+    clinic: "福岡天神頭痛と肺のクリニック",
+    lastUpdated: "2026年11月5日",          // 最終更新日（文章を直したら書きかえてください）
+    reviewed: "未",                         // 医師・管理栄養士の確認。確認がすんだら "済（2026年○月○日）" などに
+    disclaimer: "このチェックは診断ではありません。気になることは医師・管理栄養士にご相談ください。",
+    privacy: "回答はこの画面の中だけで使い、保存も送信もしません。",
+    staffNote: "この結果を受付や栄養指導のときにスタッフに見せてください",
+    reference: "日本の主な診療ガイドラインと「日本人の食事摂取基準」を参考にした一般的な内容です。"
+  },
+
+  // ---------- 病名（患者さんが自分で選びます・複数可） ----------
+  conditions: [
+    { id: "ht",  name: "高血圧症",        hint: "血圧が高い" },
+    { id: "dl",  name: "脂質異常症",      hint: "コレステロールや中性脂肪が高い" },
+    { id: "dm",  name: "2型糖尿病",       hint: "血糖値が高い" },
+    { id: "ua",  name: "高尿酸血症",      hint: "尿酸値が高い・痛風" },
+    { id: "ida", name: "鉄欠乏性貧血",    hint: "鉄が足りない貧血" },
+    { id: "alb", name: "低アルブミン血症", hint: "血液のたんぱく質（アルブミン）が低い" }
+  ],
+
+  // ---------- 腎臓の病気・透析のチェック ----------
+  kidney: {
+    label: "腎臓の病気がある・透析中",
+    hint: "あてはまる方はチェックしてください",
+    // 結果画面の上のほうに出す文
+    notice: "腎臓の病気があるため、食事の量は医師の指示に従ってください。たんぱく質・野菜や果物（カリウム）・水分の量についても、このチェックの一般的な助言ではなく、医師の指示が優先です。"
+  },
+
+  // ---------- 質問 ----------
+  questions: [
+
+    /* ===== 全員に出す質問 ===== */
+    {
+      id: "meals", for: "common",
+      text: "1日に食事を何回とりますか？",
+      options: [
+        { label: "3回、だいたい決まった時間に", level: "good" },
+        { label: "2回のことが多い",             level: "mid" },
+        { label: "1回、または時間がまちまち",   level: "review" }
+      ],
+      good: "食事を1日3回、規則正しくとれています。",
+      mid: "食事が1日2回になりがちです。抜いた分、次の食事でどか食いになりやすくなります。",
+      review: "食事の回数や時間が不規則になっています。",
+      tip: "まずは朝・昼・夕の3回、できるだけ決まった時間に食べることから始めましょう。",
+      priority: 3, boost: { dm: 1 }
+    },
+    {
+      id: "late", for: "common",
+      text: "夜9時より遅くに、夕食や夜食をとることがありますか？",
+      options: [
+        { label: "ほぼ毎日ある",   level: "review" },
+        { label: "週に数回ある",   level: "mid" },
+        { label: "ほとんどない",   level: "good" }
+      ],
+      good: "夜遅い食事はほとんどなく、体にやさしいリズムです。",
+      review: "夜遅い時間の食事が多くなっています。寝る前の食事は脂肪としてたまりやすくなります。",
+      tip: "遅くなる日は、夕方におにぎりなどを先に食べておき、帰ってからはおかずだけにしましょう。",
+      priority: 2, boost: { dm: 1, dl: 1 }
+    },
+    {
+      id: "veg", for: "common",
+      text: "野菜（サラダ・煮物・おひたし・野菜の多い汁物など）はどのくらい食べますか？",
+      options: [
+        { label: "毎食、食べている",     level: "good" },
+        { label: "1日に1〜2回",          level: "mid" },
+        { label: "ほとんど食べない",     level: "review" }
+      ],
+      good: "野菜を毎食とれています。このまま続けましょう。",
+      mid: "野菜を食べない食事があります。",
+      review: "野菜がかなり少なくなっています。",
+      tip: "毎食、野菜のおかずを小鉢1つ分たしてみましょう（1日の目安は両手3杯分くらい）。",
+      priority: 3, boost: { ht: 1, dl: 1, dm: 1 },
+      kidney: "skip"   // 野菜を増やす助言（カリウム）になるため、腎臓の病気の方には出しません
+    },
+    {
+      id: "snack", for: "common",
+      text: "食事と食事のあいだに、お菓子やスナックなどの間食をしますか？",
+      options: [
+        { label: "1日に2回以上",       level: "review" },
+        { label: "1日に1回くらい",     level: "mid" },
+        { label: "週に数回",           level: "good" },
+        { label: "ほとんどしない",     level: "good" }
+      ],
+      good: "間食は控えめにできています。",
+      mid: "毎日の間食が習慣になっています。",
+      review: "間食の回数が多くなっています。",
+      tip: "間食は1日1回、小皿にのる量だけを決めて食べるようにしましょう。",
+      priority: 3, boost: { dm: 2, dl: 1 }
+    },
+    {
+      id: "sweet", for: "common",
+      text: "甘い飲み物（ジュース・砂糖入りコーヒー・スポーツドリンク・乳酸菌飲料など）を飲みますか？",
+      options: [
+        { label: "ほぼ毎日飲む",     level: "review" },
+        { label: "週に数回飲む",     level: "mid" },
+        { label: "ほとんど飲まない", level: "good" }
+      ],
+      good: "甘い飲み物をほとんど飲んでいません。とてもよい習慣です。",
+      mid: "甘い飲み物を週に何回か飲んでいます。",
+      review: "甘い飲み物が毎日の習慣になっています。飲み物の糖分は血糖や中性脂肪を上げやすく、体重も増えやすくなります。",
+      tip: "甘い飲み物は、無糖のお茶や水にかえましょう。まずは1日1本減らすことから。",
+      priority: 4, boost: { dm: 3, dl: 1, ua: 2 }
+    },
+    {
+      id: "alcohol", for: "common",
+      text: "お酒はどのくらい飲みますか？",
+      note: "1杯の目安：ビール中びん1本（500ml）、日本酒1合、チューハイ350ml缶1本、焼酎の水割り1杯、ワイングラス2杯",
+      options: [
+        { label: "飲まない、または月に数回", level: "good" },
+        { label: "週に数回、1〜2杯",         level: "good" },
+        { label: "ほぼ毎日、1〜2杯",         level: "mid" },
+        { label: "ほぼ毎日、3杯以上",        level: "review" }
+      ],
+      good: "お酒は控えめにできています。",
+      mid: "毎日お酒を飲む習慣があります。",
+      review: "お酒の量が多くなっています。",
+      tip: "お酒は1日1杯までを目安に、週に2日は飲まない日をつくりましょう。",
+      priority: 4, boost: { ht: 2, ua: 3, dl: 1, dm: 1 }
+    },
+    {
+      id: "eatout", for: "common",
+      text: "外食や、コンビニ・お弁当・お総菜で食事をすませることはどのくらいありますか？",
+      options: [
+        { label: "ほぼ毎日",       level: "review" },
+        { label: "週に数回",       level: "mid" },
+        { label: "ほとんどない",   level: "good" }
+      ],
+      good: "外食やお弁当にたよりすぎていません。",
+      mid: "外食やお弁当を週に何回か使っています。",
+      review: "外食やお弁当・お総菜が毎日になっています。塩分や脂が多くなりがちです。",
+      tip: "外食やお弁当のときは、野菜の小鉢やサラダを1品たして、汁や漬物は残しましょう。",
+      kidneyTip: "外食やお弁当のときは、汁や漬物を残して、味の濃いおかずを控えめにしましょう。",
+      priority: 3, boost: { ht: 1, dl: 1 }
+    },
+    {
+      id: "speed", for: "common",
+      text: "食事にかける時間はどのくらいですか？",
+      options: [
+        { label: "20分以上かけて、ゆっくり食べる", level: "good" },
+        { label: "10〜20分くらい",               level: "good" },
+        { label: "10分かからない（早食い）",       level: "review" }
+      ],
+      good: "ゆっくり食べられています。",
+      review: "食べる速さが早めです。早食いは食べすぎや血糖の急な上がりにつながります。",
+      tip: "ひと口ごとに箸を置いて、食事に20分以上かけてみましょう。",
+      priority: 3, boost: { dm: 2 }
+    },
+
+    /* ===== 高血圧症の人に出す質問 ===== */
+    {
+      id: "ht_soup", for: ["ht"],
+      text: "みそ汁・スープ・ラーメンやうどんの汁など、汁物をどのくらい飲みますか？",
+      options: [
+        { label: "ほぼ毎日、1日2回以上",   level: "review" },
+        { label: "ほぼ毎日、1日1回くらい", level: "mid" },
+        { label: "週に数回以下",           level: "good" }
+      ],
+      good: "汁物は控えめにできています。塩分をおさえるよい習慣です。",
+      mid: "汁物を毎日とっています。汁は塩分のもとになりやすいところです。",
+      review: "汁物や麺のスープから、塩分を多くとっている可能性があります。",
+      tip: "麺のスープは半分残しましょう。みそ汁は1日1杯までにして、具を多めにしましょう。",
+      priority: 5
+    },
+    {
+      id: "ht_pickle", for: ["ht"],
+      text: "漬物・梅干し・佃煮・塩辛・明太子などを食べますか？",
+      options: [
+        { label: "ほぼ毎日食べる",     level: "review" },
+        { label: "週に数回食べる",     level: "mid" },
+        { label: "ほとんど食べない",   level: "good" }
+      ],
+      good: "漬物や梅干しは控えめにできています。",
+      mid: "漬物や梅干しを週に何回か食べています。",
+      review: "漬物・梅干しなど塩分の多いものが毎日の習慣になっています。",
+      tip: "漬物や梅干しは1日1回、小皿に少しだけにしましょう。梅干しなら1日半分〜1個までが目安です。",
+      priority: 4
+    },
+    {
+      id: "ht_sauce", for: ["ht"],
+      text: "しょうゆ・ソース・ドレッシングは、どのようにかけますか？",
+      options: [
+        { label: "味見をせず、たっぷりかける",   level: "review" },
+        { label: "少しだけかける",               level: "mid" },
+        { label: "小皿につける、またはかけない", level: "good" }
+      ],
+      good: "しょうゆやソースの使い方が上手です。",
+      mid: "しょうゆやソースを「かける」習慣があります。",
+      review: "しょうゆやソースを多めに使っています。",
+      tip: "しょうゆやソースは「かける」より「小皿につける」に。だし・酢・レモン・こしょうなどで味に変化をつけましょう。",
+      priority: 3
+    },
+    {
+      id: "ht_processed", for: ["ht"],
+      text: "ハム・ソーセージ・ちくわ・かまぼこ・インスタント食品などの加工食品を食べますか？",
+      options: [
+        { label: "ほぼ毎日食べる",     level: "review" },
+        { label: "週に数回食べる",     level: "mid" },
+        { label: "ほとんど食べない",   level: "good" }
+      ],
+      good: "加工食品は控えめにできています。",
+      mid: "加工食品を週に何回か食べています。",
+      review: "加工食品が毎日の習慣になっています。加工食品には塩分が多くふくまれています。",
+      tip: "加工食品は週に2〜3回までにして、生の肉や魚、卵にかえてみましょう。",
+      priority: 3
+    },
+
+    /* ===== 脂質異常症の人に出す質問 ===== */
+    {
+      id: "dl_fat", for: ["dl"],
+      text: "脂の多い肉（バラ肉・ひき肉・鶏皮・ベーコンなど）や揚げ物を食べますか？",
+      options: [
+        { label: "ほぼ毎日食べる",     level: "review" },
+        { label: "週に数回食べる",     level: "mid" },
+        { label: "週に1回以下",        level: "good" }
+      ],
+      good: "脂の多い肉や揚げ物は控えめにできています。",
+      mid: "脂の多い肉や揚げ物を週に何回か食べています。",
+      review: "脂の多い肉や揚げ物が毎日の習慣になっています。",
+      tip: "揚げ物は週に2回までにして、肉は赤身やももなど脂の少ない部位を選びましょう。",
+      priority: 4
+    },
+    {
+      id: "dl_sweets", for: ["dl"],
+      text: "洋菓子（ケーキ・クッキー・チョコ・アイスなど）や菓子パンを食べますか？",
+      options: [
+        { label: "ほぼ毎日食べる",     level: "review" },
+        { label: "週に数回食べる",     level: "mid" },
+        { label: "ほとんど食べない",   level: "good" }
+      ],
+      good: "洋菓子や菓子パンは控えめにできています。",
+      mid: "洋菓子や菓子パンを週に何回か食べています。",
+      review: "洋菓子や菓子パンが毎日の習慣になっています。バターや生クリームの脂と砂糖が多くふくまれています。",
+      tip: "洋菓子や菓子パンは週に2回までを目安に、食べる日を決めましょう。",
+      priority: 3
+    },
+    {
+      id: "dl_fish", for: ["dl"],
+      text: "魚や大豆製品（豆腐・納豆など）を食べますか？",
+      options: [
+        { label: "ほぼ毎日食べる",     level: "good" },
+        { label: "週に数回食べる",     level: "mid" },
+        { label: "ほとんど食べない",   level: "review" }
+      ],
+      good: "魚や大豆製品をよく食べています。コレステロールを下げるのに役立ちます。",
+      mid: "魚や大豆製品を食べる回数がやや少なめです。",
+      review: "魚や大豆製品をほとんど食べていません。",
+      tip: "肉のおかずの半分を、魚や豆腐にかえてみましょう。魚は週に3回が目安です。",
+      priority: 3,
+      kidney: "skip"   // 魚・大豆（たんぱく質）を増やす助言になるため、腎臓の病気の方には出しません
+    },
+
+    /* ===== 2型糖尿病の人に出す質問 ===== */
+    {
+      id: "dm_staple", for: ["dm"],
+      text: "ごはん・パン・麺などの主食の量は、どのくらいですか？",
+      options: [
+        { label: "大盛りやおかわりをすることが多い", level: "review" },
+        { label: "ふつう盛りを1人分",               level: "good" },
+        { label: "少なめ、または食べないことが多い", level: "mid" }
+      ],
+      good: "主食の量がちょうどよい量になっています。",
+      mid: "主食をかなり減らしているようです。極端に減らすと間食がふえたり、薬によっては低血糖のおそれがあります。適量を管理栄養士と確認しましょう。",
+      review: "主食の量が多めになっています。主食は血糖を上げやすいもとになります。",
+      tip: "ごはんは茶わんに軽く1杯（150gくらい）を目安に、大盛り・おかわりはやめましょう。",
+      priority: 4
+    },
+    {
+      id: "dm_sweets", for: ["dm"],
+      text: "甘いもの（菓子パン・ケーキ・あめ・チョコ・アイス・果物の缶詰など）を食べますか？",
+      options: [
+        { label: "ほぼ毎日食べる",     level: "review" },
+        { label: "週に数回食べる",     level: "mid" },
+        { label: "ほとんど食べない",   level: "good" }
+      ],
+      good: "甘いものは控えめにできています。",
+      mid: "甘いものを週に何回か食べています。",
+      review: "甘いものが毎日の習慣になっています。",
+      tip: "甘いものは週に2回まで、食後に少しだけにしましょう。買いおきをしないのがコツです。",
+      priority: 4
+    },
+    {
+      id: "dm_order", for: ["dm"],
+      text: "食事のとき、何から食べ始めることが多いですか？",
+      options: [
+        { label: "野菜やおかずから",           level: "good" },
+        { label: "決めていない・いろいろ",     level: "mid" },
+        { label: "ごはんや麺から",             level: "review" }
+      ],
+      good: "野菜やおかずから食べ始めています。血糖の急な上がりをおさえるよい食べ方です。",
+      mid: "食べる順番はとくに決めていないようです。",
+      review: "ごはんや麺から食べ始めています。",
+      tip: "野菜やおかずを先に食べて、ごはんは最後に食べましょう。",
+      kidneyTip: "おかずを先に、ごはんは最後に食べましょう（野菜の量は医師の指示の範囲で）。",
+      priority: 3
+    },
+
+    /* ===== 高尿酸血症の人に出す質問 ===== */
+    {
+      id: "ua_beer", for: ["ua"],
+      text: "ビールや発泡酒を飲みますか？",
+      options: [
+        { label: "ほぼ毎日飲む",     level: "review" },
+        { label: "週に数回飲む",     level: "mid" },
+        { label: "ほとんど飲まない", level: "good" }
+      ],
+      good: "ビールは控えめにできています。",
+      mid: "ビールを週に何回か飲んでいます。",
+      review: "ビールが毎日の習慣になっています。ビールはプリン体が多く、アルコールそのものも尿酸を上げます。",
+      tip: "ビールは1日に350ml缶1本までにして、週に2日は飲まない日をつくりましょう。「プリン体ゼロ」でもアルコール自体が尿酸を上げるので、量は同じように気をつけましょう。",
+      priority: 5
+    },
+    {
+      id: "ua_purine", for: ["ua"],
+      text: "レバー・干物・魚卵（たらこ・いくら）・白子・あん肝などを食べますか？",
+      options: [
+        { label: "週に3回以上",        level: "review" },
+        { label: "週に1〜2回",         level: "mid" },
+        { label: "ほとんど食べない",   level: "good" }
+      ],
+      good: "プリン体の多い食品は控えめにできています。",
+      mid: "プリン体の多い食品を週に何回か食べています。",
+      review: "レバー・干物・魚卵など、プリン体の多い食品を多く食べています。",
+      tip: "レバー・干物・魚卵は週に1回までにしましょう。",
+      priority: 4
+    },
+    {
+      id: "ua_water", for: ["ua"],
+      text: "水やお茶など（お酒・甘い飲み物をのぞく）を、1日にどのくらい飲みますか？",
+      options: [
+        { label: "2リットル以上（500mlのペットボトル4本以上）", level: "good" },
+        { label: "1〜2リットルくらい",                           level: "mid" },
+        { label: "1リットルより少ない",                          level: "review" }
+      ],
+      good: "水分を十分にとれています。尿酸を出すのに役立ちます。（心臓や腎臓の病気で水分を制限されている方は医師に相談してください）",
+      mid: "水分がやや少なめです。",
+      review: "水分が少なめです。水分が足りないと尿酸が体にたまりやすくなります。",
+      tip: "水やお茶を1日2リットルを目安に、こまめに飲みましょう。心臓や腎臓の病気で水分を制限されている方は医師に相談してください。",
+      priority: 3,
+      kidney: "skip"   // 水分を増やす助言になるため、腎臓の病気・透析の方には出しません
+    },
+
+    /* ===== 鉄欠乏性貧血の人に出す質問 ===== */
+    {
+      id: "ida_meat", for: ["ida"],
+      text: "赤身の肉（牛・豚のもも・ヒレなど）や赤身の魚（かつお・まぐろ）、あさり・レバーなどを食べますか？",
+      options: [
+        { label: "ほぼ毎日食べる",     level: "good" },
+        { label: "週に数回食べる",     level: "mid" },
+        { label: "ほとんど食べない",   level: "review" }
+      ],
+      good: "鉄の多い肉や魚をよく食べています。体に吸収されやすい鉄です。",
+      mid: "鉄の多い肉や魚を食べる回数がやや少なめです。",
+      review: "鉄の多い肉や魚をほとんど食べていません。",
+      tip: "赤身の肉や魚、あさりなどを、1日1回はおかずに取り入れましょう。",
+      priority: 4,
+      kidney: "skip"   // 肉・魚（たんぱく質）を増やす助言になるため、腎臓の病気の方には出しません
+    },
+    {
+      id: "ida_veg", for: ["ida"],
+      text: "緑の濃い野菜（小松菜・ほうれん草など）や大豆製品（納豆・豆腐など）を食べますか？",
+      options: [
+        { label: "ほぼ毎日食べる",     level: "good" },
+        { label: "週に数回食べる",     level: "mid" },
+        { label: "ほとんど食べない",   level: "review" }
+      ],
+      good: "緑の濃い野菜や大豆製品をよく食べています。",
+      mid: "緑の濃い野菜や大豆製品を食べる回数がやや少なめです。",
+      review: "緑の濃い野菜や大豆製品をほとんど食べていません。",
+      tip: "小松菜のおひたしや納豆などを、1日1品そえましょう。ビタミンCの多い野菜や果物と一緒にとると、鉄が吸収されやすくなります。",
+      priority: 3,
+      kidney: "skip"   // 野菜・大豆（カリウム・たんぱく質）を増やす助言になるため、腎臓の病気の方には出しません
+    },
+    {
+      id: "ida_tea", for: ["ida"],
+      text: "食事中や食事のすぐあとに、濃いお茶・コーヒー・紅茶を飲みますか？",
+      options: [
+        { label: "ほぼ毎回飲む",     level: "review" },
+        { label: "ときどき飲む",     level: "mid" },
+        { label: "ほとんど飲まない", level: "good" }
+      ],
+      good: "食事中のお茶やコーヒーは控えめにできています。",
+      mid: "食事中にお茶やコーヒーを飲むことがあります。",
+      review: "食事中や食後すぐに、お茶やコーヒーを飲む習慣があります。お茶やコーヒーの渋み（タンニン）は鉄の吸収をさまたげます。",
+      tip: "お茶やコーヒーは、食事から1時間くらいずらして飲みましょう。食事中は水や麦茶にかえてみましょう。",
+      priority: 3
+    },
+    {
+      id: "ida_breakfast", for: ["ida"],
+      text: "朝食を抜くことがありますか？",
+      options: [
+        { label: "ほぼ毎日抜く",       level: "review" },
+        { label: "週に数回抜く",       level: "mid" },
+        { label: "ほとんど抜かない",   level: "good" }
+      ],
+      good: "朝食をきちんと食べています。",
+      mid: "朝食を抜く日があります。",
+      review: "朝食をほとんど食べていません。食事の回数が減ると、鉄やたんぱく質が足りなくなりやすくなります。",
+      tip: "朝食に、卵・納豆・牛乳など、たんぱく質のあるものを1つ食べることから始めましょう。",
+      kidneyTip: "朝食を抜かないようにしましょう。内容や量は医師の指示にしたがってください。",
+      priority: 3
+    },
+
+    /* ===== 低アルブミン血症の人に出す質問 ===== */
+    {
+      id: "alb_amount", for: ["alb"],
+      text: "最近、食事の量が減ったと感じますか？",
+      options: [
+        { label: "かなり減った",       level: "review" },
+        { label: "少し減った",         level: "mid" },
+        { label: "変わらない",         level: "good" }
+      ],
+      good: "食事の量は変わらず食べられています。",
+      mid: "食事の量が少し減っています。",
+      review: "食事の量がかなり減っています。食事が減ると、体のたんぱく質（アルブミン）が足りなくなりやすくなります。",
+      tip: "1回に食べられる量が少ないときは、1日4〜5回に分けて、少しずつ食べましょう。",
+      kidneyTip: "腎臓の病気があるため、食事の量は医師の指示に従ってください。",
+      priority: 5
+    },
+    {
+      id: "alb_protein", for: ["alb"],
+      text: "肉・魚・卵・乳製品（牛乳・ヨーグルト・チーズ）・大豆製品を、1日に何回食べますか？",
+      options: [
+        { label: "毎食（1日3回以上）",   level: "good" },
+        { label: "1日に1〜2回",          level: "mid" },
+        { label: "ほとんど食べない",     level: "review" }
+      ],
+      good: "たんぱく質のおかずを毎食とれています。",
+      mid: "たんぱく質のおかずをとらない食事があります。",
+      review: "肉・魚・卵・乳製品などのたんぱく質がかなり少なくなっています。",
+      tip: "毎食、肉・魚・卵・大豆製品のどれかを、手のひら1枚分くらい食べましょう。",
+      priority: 4,
+      kidney: "skip"   // たんぱく質を増やす助言になるため、腎臓の病気の方には出しません
+    },
+    {
+      id: "alb_weight", for: ["alb"],
+      text: "この半年くらいで、体重が減りましたか？",
+      options: [
+        { label: "2〜3kg以上減った",       level: "review" },
+        { label: "少し減った（1〜2kg）",   level: "mid" },
+        { label: "変わらない・増えた",     level: "good" }
+      ],
+      good: "体重は保てています。",
+      mid: "体重が少し減っています。",
+      review: "体重がはっきり減っています。食事が足りていないサインかもしれません。",
+      tip: "体重が減っているときは、早めに医師・管理栄養士に相談しましょう。週に1回、体重をはかって記録しておくと役立ちます。",
+      priority: 4
+    }
+  ]
+};
+/* ===== DATA はここまで。これより下はプログラムです（ふつうは直さなくて大丈夫です） ===== */
+
+(function () {
+  "use strict";
+
+  // ---------- 回答などの状態（画面を閉じるか「最初からやり直す」で消えます。保存はしません） ----------
+  let state = freshState();
+  function freshState() {
+    return {
+      screen: "start",        // "start" → "conditions" → "question" → "result"
+      conds: [],              // 選んだ病名の id
+      kidney: false,          // 腎臓の病気・透析のチェック
+      qIndex: 0,              // いま何問目か（0 から）
+      answers: {}             // { 質問id: 選んだ選択肢の番号 }
+    };
+  }
+
+  const $screen = document.getElementById("screen");
+  const $progressText = document.getElementById("progressText");
+  const $progressBar = document.getElementById("progressBar");
+  const $progressFill = document.getElementById("progressFill");
+  const $footer = document.getElementById("footer");
+
+  // ---------- 便利な関数 ----------
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function forList(q) {
+    return q.for === "common" ? ["common"] : (Array.isArray(q.for) ? q.for : [q.for]);
+  }
+  function condById(id) {
+    return DATA.conditions.find(function (c) { return c.id === id; });
+  }
+  // 今回出す質問の一覧（選んだ病名と腎臓のチェックで決まります）
+  function activeQuestions() {
+    return DATA.questions.filter(function (q) {
+      if (state.kidney && q.kidney === "skip") return false;
+      const fl = forList(q);
+      if (fl.indexOf("common") >= 0) return true;
+      return fl.some(function (id) { return state.conds.indexOf(id) >= 0; });
+    });
+  }
+
+  // ---------- 判定（結果画面で使います） ----------
+  function evaluate() {
+    const qs = activeQuestions();
+    const sections = [];
+    const common = { id: "common", title: "食事の基本（みなさんに共通）", good: [], review: [] };
+    sections.push(common);
+    state.conds.forEach(function (id) {
+      const c = condById(id);
+      if (c) sections.push({ id: id, title: c.name, good: [], review: [] });
+    });
+    function sectionFor(q) {
+      const fl = forList(q);
+      if (fl.indexOf("common") >= 0) return common;
+      for (let i = 0; i < state.conds.length; i++) {
+        if (fl.indexOf(state.conds[i]) >= 0) {
+          return sections.find(function (s) { return s.id === state.conds[i]; });
+        }
+      }
+      return common;
+    }
+
+    let best = null;
+    let reviewCount = 0;
+    qs.forEach(function (q) {
+      const ansIdx = state.answers[q.id];
+      if (ansIdx === undefined) return;
+      const opt = q.options[ansIdx];
+      if (!opt) return;
+      const sec = sectionFor(q);
+      const useKidneyTip = state.kidney && !!q.kidneyTip;
+      const item = {
+        q: q, opt: opt, level: opt.level, section: sec,
+        text: opt.level === "good" ? q.good : (opt.level === "mid" && q.mid ? q.mid : q.review),
+        tip: useKidneyTip ? q.kidneyTip : q.tip,
+        doctor: useKidneyTip
+      };
+      if (opt.level === "good") {
+        sec.good.push(item);
+        return;
+      }
+      sec.review.push(item);
+      reviewCount++;
+      // 「まず1つ取り組むこと」の点数
+      let score = q.priority || 1;
+      if (q.boost) {
+        state.conds.forEach(function (id) { score += (q.boost[id] || 0); });
+      }
+      score *= (opt.level === "review" ? 2 : 1);
+      item.score = score;
+      if (!useKidneyTip && item.tip && (!best || score > best.score)) best = item;
+    });
+    return { sections: sections, best: best, reviewCount: reviewCount };
+  }
+
+  // ---------- 画面の描き方 ----------
+  function render() {
+    if (state.screen === "start") renderStart();
+    else if (state.screen === "conditions") renderConditions();
+    else if (state.screen === "question") renderQuestion();
+    else renderResult();
+    renderFooter();
+    window.scrollTo(0, 0);
+  }
+
+  function setProgress(text, ratio) {
+    $progressText.textContent = text || "";
+    if (ratio == null) {
+      $progressBar.classList.add("hidden");
+    } else {
+      $progressBar.classList.remove("hidden");
+      $progressFill.style.width = Math.round(ratio * 100) + "%";
+    }
+  }
+
+  function renderStart() {
+    setProgress("", null);
+    $screen.innerHTML =
+      '<div class="card">' +
+        '<h1>食事チェック</h1>' +
+        '<p>ふだんの食事について、いくつかの質問にこたえると、病気ごとに「よいところ ◎」と「見直したいところ ▲」がわかります。</p>' +
+        '<p>質問は 10〜20 問くらい、3分ほどで終わります。ボタンを押してこたえてください。</p>' +
+        '<p class="muted">' + esc(DATA.meta.privacy) + ' お名前などはうかがいません。</p>' +
+        '<p class="muted">結果は、栄養指導のときにスタッフと一緒に見ます。</p>' +
+      '</div>' +
+      '<button class="btn primary" data-action="start">はじめる</button>';
+  }
+
+  function renderConditions() {
+    setProgress("", null);
+    let html =
+      '<div class="card">' +
+        '<h2>医師から言われている病名を、すべて選んでください</h2>' +
+        '<p class="muted">あてはまるものを押すと、チェックがつきます。もう一度押すと消えます。</p>' +
+      '</div>';
+    DATA.conditions.forEach(function (c) {
+      const on = state.conds.indexOf(c.id) >= 0;
+      html += '<button class="btn toggle' + (on ? ' selected' : '') + '" data-action="toggle-cond" data-id="' + esc(c.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        esc(c.name) + (c.hint ? '<span class="muted" style="display:block;font-weight:normal;">' + esc(c.hint) + '</span>' : '') +
+      '</button>';
+    });
+    html += '<button class="btn toggle kidney' + (state.kidney ? ' selected' : '') + '" data-action="toggle-kidney" aria-pressed="' + (state.kidney ? 'true' : 'false') + '">' +
+      esc(DATA.kidney.label) + '<span class="muted" style="display:block;font-weight:normal;">' + esc(DATA.kidney.hint) + '</span></button>';
+    html += '<p class="note">あてはまるものがない方も、そのまま「次へ」で進めます。</p>';
+    html += '<div class="btn-row">' +
+      '<button class="btn secondary back" data-action="back">もどる</button>' +
+      '<button class="btn primary" data-action="to-questions">次へ</button>' +
+    '</div>';
+    $screen.innerHTML = html;
+  }
+
+  function renderQuestion() {
+    const qs = activeQuestions();
+    if (qs.length === 0) { state.screen = "result"; renderResult(); return; }
+    if (state.qIndex >= qs.length) state.qIndex = qs.length - 1;
+    const q = qs[state.qIndex];
+    const n = state.qIndex + 1;
+    setProgress(n + "/" + qs.length, n / qs.length);
+    const answered = state.answers[q.id];
+    const fl = forList(q);
+    let tag = "みなさんへの質問";
+    if (fl.indexOf("common") < 0) {
+      const names = fl.filter(function (id) { return state.conds.indexOf(id) >= 0; })
+        .map(function (id) { const c = condById(id); return c ? c.name : id; });
+      if (names.length) tag = names.join("・") + "の方への質問";
+    }
+    let html =
+      '<div class="card">' +
+        '<p class="muted">' + esc(tag) + '</p>' +
+        '<h2 id="qtext">' + esc(q.text) + '</h2>' +
+        (q.note ? '<p class="note">' + esc(q.note) + '</p>' : '') +
+      '</div>';
+    q.options.forEach(function (o, i) {
+      const sel = answered === i;
+      html += '<button class="btn option' + (sel ? ' selected' : '') + '" data-action="answer" data-index="' + i + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + esc(o.label) + '</button>';
+    });
+    html += '<div class="btn-row">' +
+      '<button class="btn secondary back" data-action="back">もどる</button>' +
+      (answered !== undefined
+        ? '<button class="btn primary" data-action="next">' + (n === qs.length ? '結果を見る' : '次へ') + '</button>'
+        : '<p class="next-hint">選択肢を押すと、次の質問に進みます</p>') +
+    '</div>';
+    $screen.innerHTML = html;
+    const h = document.getElementById("qtext");
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+
+  function resultItemHtml(item) {
+    const isGood = item.level === "good";
+    let html = '<li>' +
+      '<span class="mark ' + (isGood ? 'good' : 'warn') + '" aria-hidden="true">' + (isGood ? '◎' : '▲') + '</span>' +
+      '<div class="body">' +
+        '<div class="main-text">' + esc(item.text) + '</div>' +
+        '<div class="answer">回答：' + esc(item.opt.label) + '</div>';
+    if (!isGood && item.tip) {
+      html += '<div class="tip' + (item.doctor ? ' doctor' : '') + '">' +
+        (item.doctor ? '' : '<strong>ひと工夫：</strong>') + esc(item.tip) + '</div>';
+    }
+    html += '</div></li>';
+    return html;
+  }
+
+  function renderResult() {
+    setProgress("結果", null);
+    const r = evaluate();
+    let html = '';
+
+    // 一番上：まず1つ取り組むこと
+    html += '<div class="first-card">';
+    if (r.best) {
+      html += '<div class="label">まず1つ、取り組んでみましょう</div>' +
+        '<p class="big">' + esc(r.best.tip) + '</p>' +
+        '<p class="why">' + esc(r.best.text) + '</p>';
+    } else if (r.reviewCount > 0) {
+      html += '<div class="label">まず1つ、取り組んでみましょう</div>' +
+        '<p class="big">見直したいところは、医師・管理栄養士と相談しながら進めましょう。</p>';
+    } else {
+      html += '<div class="label">チェックの結果</div>' +
+        '<p class="big">見直したいところは見つかりませんでした。今の食習慣をこのまま続けましょう。</p>';
+    }
+    html += '</div>';
+
+    // 腎臓の病気・透析のお知らせ
+    if (state.kidney) {
+      html += '<div class="kidney-card" role="note">' + esc(DATA.kidney.notice) + '</div>';
+    }
+
+    // 選んだ病名
+    html += '<div class="card"><h3>選んだ病名</h3><div class="summary-chips">';
+    if (state.conds.length === 0) html += '<span class="chip">病名の選択なし</span>';
+    state.conds.forEach(function (id) {
+      const c = condById(id);
+      if (c) html += '<span class="chip">' + esc(c.name) + '</span>';
+    });
+    if (state.kidney) html += '<span class="chip kidney">' + esc(DATA.kidney.label) + '</span>';
+    html += '</div></div>';
+
+    // 病名ごとの結果
+    r.sections.forEach(function (sec) {
+      html += '<h2 class="section-title">' + esc(sec.title) + '</h2>';
+      html += '<div class="card good-card"><h3>よいところ ◎</h3>';
+      html += sec.good.length
+        ? '<ul class="result-list">' + sec.good.map(resultItemHtml).join('') + '</ul>'
+        : '<p class="empty">今回は「よいところ」に入る回答はありませんでした。できそうなことから1つずつ始めましょう。</p>';
+      html += '</div>';
+      html += '<div class="card warn-card"><h3>見直したいところ ▲</h3>';
+      html += sec.review.length
+        ? '<ul class="result-list">' + sec.review.map(resultItemHtml).join('') + '</ul>'
+        : '<p class="empty">見直したいところはありませんでした。このまま続けましょう。</p>';
+      html += '</div>';
+    });
+
+    html += '<div class="staff-note">' + esc(DATA.meta.staffNote) + '</div>';
+    html += '<button class="btn primary" data-action="reset">最初からやり直す（回答を消します）</button>';
+    html += '<button class="btn ghost" data-action="back-to-questions">回答を見直す</button>';
+    $screen.innerHTML = html;
+  }
+
+  function renderFooter() {
+    $footer.innerHTML =
+      '<p>' + esc(DATA.meta.disclaimer) + '</p>' +
+      '<p>' + esc(DATA.meta.reference) + '</p>' +
+      '<p>' + esc(DATA.meta.privacy) + '</p>' +
+      '<p>最終更新日：' + esc(DATA.meta.lastUpdated) + '　／　医師・管理栄養士確認：' + esc(DATA.meta.reviewed) + '</p>' +
+      '<p>' + esc(DATA.meta.clinic) + '</p>';
+  }
+
+  // ---------- ボタンを押したときの動き ----------
+  let busy = false;   // 二度押しを防ぎます
+  $screen.addEventListener("click", function (ev) {
+    const btn = ev.target.closest("[data-action]");
+    if (!btn || busy) return;
+    const action = btn.getAttribute("data-action");
+    const qs = activeQuestions();
+
+    if (action === "start") {
+      state.screen = "conditions"; render();
+    } else if (action === "toggle-cond") {
+      const id = btn.getAttribute("data-id");
+      const i = state.conds.indexOf(id);
+      if (i >= 0) state.conds.splice(i, 1); else state.conds.push(id);
+      // 病名の並び順を DATA の順にそろえます
+      state.conds.sort(function (a, b) {
+        return DATA.conditions.findIndex(function (c) { return c.id === a; }) -
+               DATA.conditions.findIndex(function (c) { return c.id === b; });
+      });
+      render();
+    } else if (action === "toggle-kidney") {
+      state.kidney = !state.kidney; render();
+    } else if (action === "to-questions") {
+      state.screen = "question"; state.qIndex = 0; render();
+    } else if (action === "answer") {
+      const q = qs[state.qIndex];
+      state.answers[q.id] = parseInt(btn.getAttribute("data-index"), 10);
+      // 押したボタンに色をつけてから、少し待って次へ
+      $screen.querySelectorAll(".btn.option").forEach(function (b) { b.classList.remove("selected"); });
+      btn.classList.add("selected");
+      busy = true;
+      setTimeout(function () { busy = false; goNext(); }, 250);
+    } else if (action === "next") {
+      goNext();
+    } else if (action === "back") {
+      if (state.screen === "question") {
+        if (state.qIndex > 0) state.qIndex--; else state.screen = "conditions";
+      } else if (state.screen === "conditions") {
+        state.screen = "start";
+      }
+      render();
+    } else if (action === "back-to-questions") {
+      state.screen = "question"; state.qIndex = Math.max(0, qs.length - 1); render();
+    } else if (action === "reset") {
+      state = freshState(); render();
+    }
+  });
+
+  function goNext() {
+    const qs = activeQuestions();
+    if (state.qIndex + 1 < qs.length) { state.qIndex++; }
+    else { state.screen = "result"; }
+    render();
+  }
+
+  // ---------- 最初の画面を出す ----------
+  render();
+})();
+</script>
+</body>
+</html>
