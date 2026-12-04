@@ -23,7 +23,7 @@
   --deep: #1F2E5C;        /* 濃い紺：ボタンを押したとき */
   --edge: #7785BC;        /* ボタンのふち（紺をうすくした色） */
   --radius: 16px;
-  --font-size: 118.75%;   /* 基本の文字の大きさ（ふつうの設定で 19px。端末で文字を大きくしている方には、その分大きく出ます） */
+  --font-size: 118.75%;   /* 基本の文字の大きさ（ふつうの設定で 19px。ブラウザの文字サイズを大きくしている方には、その分大きく出ます） */
 }
 * { box-sizing: border-box; }
 html { font-size: var(--font-size); -webkit-text-size-adjust: 100%; }
@@ -328,7 +328,8 @@ p { margin: 0 0 12px; }
   color: var(--navy);
   margin: 0 0 16px;
 }
-.summary-chips { display: flex; flex-wrap: wrap; margin: 0 0 -8px; }
+.summary-chips { display: flex; flex-wrap: wrap; }
+.card > .summary-chips { margin: 0 0 -8px; }   /* 下の行のタグの余白（8px）を打ち消します */
 .chip {
   margin: 0 8px 8px 0;
   background: #fff;
@@ -1091,11 +1092,11 @@ const DATA = {
     else if (state.screen === "question") renderQuestion();
     else renderResult();
     renderFooter();
-    window.scrollTo(0, 0);
     lastToggle = "";   // 画面が切りかわったら、病名のチェックの「続けて押し」の記録を消します
     // 最初の見出しに位置を移します（読み上げソフトと、キーボードで操作する方のため）
     const head = $screen.querySelector("[data-focus]");
     if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
+    window.scrollTo(0, 0);   // 位置を移したあとで、画面をいちばん上にもどします（古い iPhone・iPad でもずれないように）
   }
 
   // spoken は、読み上げソフト向けの言い方（例：「12問中の3問目」）。画面には text だけが出ます
@@ -1296,10 +1297,10 @@ const DATA = {
   // ボタンを続けて2回押してしまっても、次の画面のボタンを押したことにならないようにします
   let busy = false;        // true のあいだは、押しても反応しません
   let busyTimer = null;
-  function pause() {       // 画面が切りかわったあと 0.6 秒は、押しても反応しないようにします
+  function pause(ms) {     // 画面が切りかわったあと 0.6 秒（質問から質問へは 0.4 秒）は、押しても反応しないようにします
     busy = true;
     clearTimeout(busyTimer);
-    busyTimer = setTimeout(function () { busy = false; }, 600);
+    busyTimer = setTimeout(function () { busy = false; }, ms || 600);
   }
   let lastToggle = "", lastToggleAt = 0;   // 病名のチェックで、最後に押したボタンと時刻
 
@@ -1315,7 +1316,8 @@ const DATA = {
       // 同じボタンを 0.5 秒以内に続けて押したときは、1回として扱います（別の病名を続けて押すのは、そのまま通ります）
       const key = action === "toggle-kidney" ? "kidney" : btn.getAttribute("data-id");
       const now = Date.now();
-      if (key === lastToggle && now - lastToggleAt < 500) return;
+      const since = now - lastToggleAt;
+      if (key === lastToggle && since >= 0 && since < 500) return;
       lastToggle = key; lastToggleAt = now;
       let on;
       if (action === "toggle-kidney") {
@@ -1345,9 +1347,9 @@ const DATA = {
       clearTimeout(busyTimer);
       setTimeout(function () { pause(); goNext(); }, 250);
     } else if (action === "next") {
-      pause(); goNext();
+      pause(state.qIndex + 1 < qs.length ? 400 : 600); goNext();
     } else if (action === "back") {
-      pause();
+      pause(state.screen === "question" && state.qIndex > 0 ? 400 : 600);
       if (state.screen === "question") {
         if (state.qIndex > 0) state.qIndex--; else state.screen = "conditions";
       } else if (state.screen === "conditions") {
