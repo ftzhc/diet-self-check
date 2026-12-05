@@ -140,6 +140,7 @@ p { margin: 0 0 12px; }
   color: var(--navy);
   text-align: center;
 }
+.btn.secondary.armed { border-color: var(--red); color: var(--red); }   /* 「もう一度押すと、回答を消します」の表示 */
 .btn.ghost {
   background: transparent;
   border-color: transparent;
@@ -476,7 +477,7 @@ const DATA = {
   // ---------- 画面の下に出す情報 ----------
   meta: {
     clinic: "福岡天神頭痛と肺のクリニック",
-    lastUpdated: "2026年12月4日",          // 最終更新日（文章を直したら書きかえてください）
+    lastUpdated: "2026年12月5日",          // 最終更新日（文章を直したら書きかえてください）
     reviewed: "未",                         // 医師・管理栄養士の確認。確認がすんだら "済（2026年○月○日）" などに
     disclaimer: "このチェックは診断ではありません。気になることは医師・管理栄養士にご相談ください。",
     privacy: "回答はこの画面の中だけで使い、保存も送信もしません。",
@@ -585,7 +586,7 @@ const DATA = {
     {
       id: "alcohol", for: "common",
       text: "お酒はどのくらい飲みますか？",
-      note: "1杯の目安（純アルコール約20g）：ビール中びん1本（500ml）／日本酒1合／缶チューハイ350ml 1本（7％のもの）／焼酎（25度）の水割り1杯（焼酎約110ml）／ワイン約180ml（グラス2杯弱）。女性はこの半分くらい、高齢の方や少しで顔が赤くなる方はさらに少なめが目安です。",
+      note: "1杯の目安（純アルコール約20g）：ビール中びん1本（500ml）／日本酒1合／缶チューハイ350ml 1本（7％のもの）／焼酎（25度）の水割り1杯（焼酎約110ml）／ワイン約180ml（グラス2杯弱）。女性は、この半分の量を「1杯」として数えてください。高齢の方や少しで顔が赤くなる方は、さらに少なめが目安です。",
       options: [
         { label: "飲まない、または月に数回", level: "good" },
         { label: "週に数回、1〜2杯",         level: "good" },
@@ -595,7 +596,9 @@ const DATA = {
       good: "お酒は控えめにできています。",
       mid: "毎日お酒を飲む習慣があります。",
       review: "お酒の量が多くなっています。",
-      tip: "お酒は1日1杯まで（女性はその半分くらい）を目安に、週に2日は飲まない日をつくりましょう。",
+      tip: "お酒は1日1杯（ビールなら中びん1本）まで、女性はその半分までを目安に、週に2日は飲まない日をつくりましょう。",
+      kidneyTip: "お酒は1日1杯（ビールなら中びん1本）まで、女性はその半分までにして、週に2日は飲まない日をつくりましょう。水分の量を決められている方は、お酒もその量に数えます。",   // 水分を制限されている方向けの一文を足した文
+      kidneyFirst: true,   // 腎臓の方にも安全な行動の文なので、「まず1つ取り組むこと」の候補に残します
       priority: 4, boost: { ht: 2, ua: 3, dl: 1, dm: 1 }
     },
     {
@@ -816,7 +819,9 @@ const DATA = {
       good: "ビールは控えめにできています。",
       mid: "ビールを週に何回か飲んでいます。「プリン体ゼロ」でもアルコール自体が尿酸を上げるので、量は同じように気をつけましょう。",
       review: "ビールが毎日の習慣になっています。ビールはプリン体が多く、アルコールそのものも尿酸を上げます。「プリン体ゼロ」でも同じです。",
-      tip: "ビールは1日に中びん1本（500ml）まで、できれば350ml缶1本までにして、週に2日は飲まない日をつくりましょう。",
+      tip: "ビールは1日に中びん1本（500ml）まで、できれば350ml缶1本まで（女性はその半分くらい）にして、週に2日は飲まない日をつくりましょう。",
+      kidneyTip: "ビールは1日に350ml缶1本まで（女性はその半分くらい）にして、週に2日は飲まない日をつくりましょう。水分の量を決められている方は、ビールもその量に数えます。",   // 水分を制限されている方向けの一文を足した文
+      kidneyFirst: true,   // 腎臓の方にも安全な行動の文なので、「まず1つ取り組むこと」の候補に残します
       priority: 5
     },
     {
@@ -1093,6 +1098,7 @@ const DATA = {
     else renderResult();
     renderFooter();
     lastToggle = "";   // 画面が切りかわったら、病名のチェックの「続けて押し」の記録を消します
+    resetArmed = false; clearTimeout(resetTimer);   // 「最初からやり直す」の1回目の記録も消します
     // 最初の見出しに位置を移します（読み上げソフトと、キーボードで操作する方のため）
     const head = $screen.querySelector("[data-focus]");
     if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
@@ -1278,8 +1284,8 @@ const DATA = {
     html += pic("cheer", "chara chara-cheer");
     if (DATA.meta.thanks) html += '<p class="thanks">' + esc(DATA.meta.thanks) + '</p>';
     html += '<div class="staff-note">' + esc(DATA.meta.staffNote) + '</div>';
-    // 回答を消すボタンは、進むボタン（紺）と見分けられるよう、白地にしています
-    html += '<button class="btn secondary" data-action="reset">最初からやり直す<span class="ph">（回答を消します）</span></button>';
+    // 回答を消すボタンは、進むボタン（紺）と見分けられるよう、白地にしています。2回押してはじめて消します
+    html += '<button class="btn secondary" data-action="reset">' + RESET_LABEL + '</button>';
     html += '<button class="btn ghost" data-action="back-to-questions">回答を見直す</button>';
     $screen.innerHTML = html;
   }
@@ -1303,6 +1309,16 @@ const DATA = {
     busyTimer = setTimeout(function () { busy = false; }, ms || 600);
   }
   let lastToggle = "", lastToggleAt = 0;   // 病名のチェックで、最後に押したボタンと時刻
+
+  // 「最初からやり直す」は、まちがって押しても回答が消えないよう、2回押してはじめて消します
+  const RESET_LABEL = '最初からやり直す<span class="ph">（回答を消します）</span>';
+  let resetArmed = false, resetTimer = null;   // 1回目を押したあとか、元にもどすまでの時計
+  function disarmReset() {                     // ボタンを元の表示にもどします
+    resetArmed = false;
+    clearTimeout(resetTimer);
+    const b = $screen.querySelector('[data-action="reset"]');
+    if (b) { b.classList.remove("armed"); b.innerHTML = RESET_LABEL; }
+  }
 
   $screen.addEventListener("click", function (ev) {
     const btn = ev.target.closest("[data-action]");
@@ -1360,7 +1376,18 @@ const DATA = {
       pause();
       state.screen = "question"; state.qIndex = Math.max(0, qs.length - 1); render();
     } else if (action === "reset") {
-      pause(); state = freshState(); render();
+      if (!resetArmed) {
+        // 1回目：まだ消しません。ボタンの文字を変えて、もう一度押すかどうかを確かめます
+        pause();
+        resetArmed = true;
+        btn.classList.add("armed");
+        btn.innerHTML = 'もう一度押すと、<span class="ph">回答を消します</span>';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(disarmReset, 8000);   // 8 秒たっても押されなければ、元の表示にもどします
+      } else {
+        // 2回目：回答を消して、最初の画面にもどります
+        pause(); disarmReset(); state = freshState(); render();
+      }
     }
   });
 
