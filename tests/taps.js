@@ -70,6 +70,12 @@ const state = page => page.evaluate(() => ({
       check(JSON.stringify(s.toggles) === '["ida","alb","kidney"]', `${tag} 続けて3つ: ${JSON.stringify(s.toggles)}`);
 
       // 4) 「次へ」を2回 → 1問目のまま、何も答えていない
+      await doubleTap(page, '[data-action="to-body"]', gap);
+      check(await page.evaluate(() => !!document.getElementById('bodyH')), `${tag} 次へ2回: 体格の画面で止まらない`);
+      // 年代を2回 → 選ばれたまま（続けて押しても消えない）
+      await doubleTap(page, '[data-action="pick-age"][data-id="70"]', gap);
+      const age = await page.evaluate(() => Array.from(document.querySelectorAll('[data-action="pick-age"][aria-pressed="true"]')).map(b => b.getAttribute('data-id')));
+      check(JSON.stringify(age) === '["70"]', `${tag} 年代2回: 選ばれている年代 ${JSON.stringify(age)}`);
       await doubleTap(page, '[data-action="to-questions"]', gap);
       s = await state(page);
       check(/^1\//.test(s.progress) && !s.answered, `${tag} 次へ2回: ${s.progress} 回答ずみ=${s.answered}`);
@@ -129,7 +135,11 @@ const state = page => page.evaluate(() => ({
   check(JSON.stringify(s.toggles) === '["ht"]' && s.focus === 'toggle-cond', `キーボード: 病名を選んだあとのフォーカス ${s.focus} ${JSON.stringify(s.toggles)}`);
   for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');   // 残りの病名5つ・腎臓・もどる を通って「次へ」
   s = await state(page);
-  check(s.focus === 'to-questions', `キーボード: 「次へ」に届かない（いま ${s.focus}）`);
+  check(s.focus === 'to-body', `キーボード: 「次へ」に届かない（いま ${s.focus}）`);
+  await page.keyboard.press('Enter'); await page.waitForTimeout(700);
+  for (let i = 0; i < 7; i++) await page.keyboard.press('Tab');   // 身長・体重・年代3つ・もどる を通って「次へ」
+  s = await state(page);
+  check(s.focus === 'to-questions', `キーボード: 体格の画面の「次へ」に届かない（いま ${s.focus}）`);
   await page.keyboard.press('Enter'); await page.waitForTimeout(700);
   let guard = 0;
   while ((await state(page)).progress !== '結果' && guard++ < 40) {

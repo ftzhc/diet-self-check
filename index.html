@@ -92,6 +92,7 @@ h3 { font-size: 1.1rem; margin: 0 0 8px; color: var(--navy); }
 p { margin: 0 0 12px; }
 .muted { color: var(--gray); font-size: 0.95rem; }
 .note { font-size: 0.95rem; color: var(--gray); margin-top: 8px; }
+.note.warn { font-size: 1rem; color: var(--ink); font-weight: bold; }   /* 入力の案内（「次へ」で進めないときの文） */
 .card > :last-child { margin-bottom: 0; }
 
 /* ===== キャラクター（白い背景の上にだけ置きます） ===== */
@@ -259,6 +260,16 @@ p { margin: 0 0 12px; }
   line-height: 1.55;
 }
 .kidney-card .key { display: block; color: var(--red); font-weight: bold; font-size: 1.15rem; margin-bottom: 4px; }
+.field { display: flex; align-items: center; margin: 0 0 12px; font-size: 1.15rem; font-weight: bold; }
+.field span:first-child { flex: 0 0 3.2em; color: var(--navy); }
+.field input {
+  flex: 1; min-width: 0; min-height: 64px; margin: 0 10px 0 0; padding: 8px 14px;
+  font: inherit; font-size: 1.4rem; text-align: right; color: var(--ink);
+  border: 2px solid var(--edge); border-radius: var(--radius); background: #fff;
+}
+.field input:focus { outline: 4px solid var(--navy); outline-offset: 3px; }
+.field-title { margin: 16px 0 8px; font-size: 1.15rem; font-weight: bold; color: var(--navy); }
+.card.body-card { background: #fff; border: 2px solid var(--edge); }
 .top-note {
   background: var(--pale);
   border-radius: var(--radius);
@@ -382,7 +393,7 @@ footer.foot p { margin: 0 0 4px; }
 @media print {
   .btn, .no-print, .more-hint { display: none !important; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* 色のついた囲みや帯も、そのまま印刷します */
-  .first-card, .kidney-card, .top-note, .section-note, .staff-note, .result-list li { break-inside: avoid; page-break-inside: avoid; }
+  .first-card, .kidney-card, .top-note, .body-card, .section-note, .staff-note, .result-list li { break-inside: avoid; page-break-inside: avoid; }
   .section-title, .card h3 { break-after: avoid; page-break-after: avoid; }
 }
 </style>
@@ -446,6 +457,7 @@ footer.foot p { margin: 0 0 4px; }
      kidneyFirst : true と書くと、腎臓チェックのときも kidneyTip の文を「まず1つ取り組むこと」の候補にします。
                  「汁を残す」など、腎臓の方にも安全で具体的な行動の文にだけ付けます。
                  「医師の指示に従ってください」という文には付けません。
+     lowBody   : true と書くと、体格の入力で「体重が少なめ」になった人にも（病名を選んでいなくても）出します。
      hideIf    : ここに書いた病名を選んだ人には出さない質問（例 ["alb"] は低アルブミン血症の人には出さない）。
                  助言どうしが矛盾する組み合わせに使います。なければ省略できます。
 
@@ -467,6 +479,19 @@ footer.foot p { margin: 0 0 4px; }
        ただし、top: true の項目がこれにあたるとき（低アルブミン血症＋腎臓チェックで、食事の量・体重が▲）は、
        ほかの項目も選ばず、「医師・管理栄養士と相談しながら進めましょう」と出します。
 
+   ■ 体格（body）の使い方
+     身長と体重を入れた人には、結果に BMI・目標体重・エネルギー量の目安を出します（入れなくても進めます）。
+     身長と体重を入れた人には、年代も選んでもらいます。BMI は小数1けたに丸めた数字（画面に出る数字）で比べます。
+     - 「体重が少なめ」（BMI が lowBmi 未満。70歳以上は lowBmi70 未満）の人には、lowBody: true の質問
+       （食事の量・体重の変化）も出し、「控える」助言を「まず1つ取り組むこと」に選びません。
+       「食事の量」「体重の変化」以外の項目は、「食べる・増やす」助言も「まず1つ」には選ばず、相談をうながす文を出します。
+     - BMI が obeseBmi 以上の人には、エネルギー量を「へらすときの目安」（目標体重×kcalPerKg の小さいほう）で出します。
+       ただし、70歳以上で BMI が guidanceBmi 未満の人には、へらす目安ではなく、ふつうの幅を出します（やせすぎを防ぐため）。
+       kcalObeseHideIf に書いた病名（低アルブミン血症）を選んだ人には、「へらすときの目安」の行を出しません。
+     - BMI が guidanceBmi 以上の人には、栄養指導の案内を出します。
+     - 腎臓の病気・透析にチェックがある人には、BMI だけを出します（目標体重・エネルギー量は出しません）。
+     - 体重が少なめの人・BMI が obeseBmi 以上の人には、全部 ◎ でも「このまま続けましょう」とは出しません。
+
    ■ 質問や助言を足す・直すときの注意
      たんぱく質（肉・魚・卵・大豆・乳製品）、野菜・果物、水分を「増やす」文になるときは、
      その質問に kidney: "skip" を付けるか、kidneyTip に腎臓の方向けの文を書いてください
@@ -477,10 +502,10 @@ const DATA = {
   // ---------- 画面の下に出す情報 ----------
   meta: {
     clinic: "福岡天神頭痛と肺のクリニック",
-    lastUpdated: "2026年12月5日",          // 最終更新日（文章を直したら書きかえてください）
-    reviewed: "未",                         // 医師・管理栄養士の確認。確認がすんだら "済（2026年○月○日）" などに
+    lastUpdated: "2026年12月10日",          // 最終更新日（文章を直したら書きかえてください）
+    reviewed: "再確認まち（2026年12月10日）",                // 医師・管理栄養士の確認。確認がすんだら "済（2026年○月○日）" などに
     disclaimer: "このチェックは診断ではありません。気になることは医師・管理栄養士にご相談ください。",
-    privacy: "回答はこの画面の中だけで使い、保存も送信もしません。",
+    privacy: "回答（身長・体重をふくむ）はこの画面の中だけで使い、保存も送信もしません。",
     staffNote: "この結果を受付や栄養指導のときにスタッフに見せてください",
     thanks: "おつかれさまでした",          // 結果画面の最後、キャラクターの下に出すひとこと
     reference: "日本の主な診療ガイドラインと「日本人の食事摂取基準」を参考にした一般的な内容です。"
@@ -498,6 +523,40 @@ const DATA = {
       topNote: "低アルブミン血症がある方へ：「しっかり食べる」助言と「控える」助言の両方が出ることがあります。どちらを優先するかは、医師・管理栄養士に確認してください。",
       resultNote: "このチェックは、食事の量が減ってアルブミンが低くなっている方向けの内容です。肝臓の病気・体の中の炎症・ネフローゼ（腎臓からたんぱく質がもれる病気）が原因と言われている方は、食事は医師の指示を優先してください。" }
   ],
+
+  // ---------- 体格（身長・体重・年代。入れなくても進めます） ----------
+  // 数字を変えると、判定の線引きが変わります。文は、結果画面に出る文です。{bmi} などは、計算した数字に置きかわります。
+  body: {
+    title: "身長と体重を教えてください",
+    lead: "入れると、体格に合わせた目安が結果に出ます。わからない方・入れたくない方は、そのまま「次へ」で進めます。保存も送信もしません。",
+    ages: [                                   // 年代のボタン
+      { id: "u65", label: "64歳以下" },
+      { id: "65",  label: "65〜69歳" },
+      { id: "70",  label: "70歳以上" }
+    ],
+    lowBmi: 18.5,            // これより小さいと「体重が少なめ」
+    lowBmi70: 20,            // 70歳以上は、これより小さいと「体重が少なめ」
+    obeseBmi: 25,            // これ以上は「肥満」にあたる
+    guidanceBmi: 30,         // これ以上は、栄養指導の対象になる場合がある
+    targetBmi: 22,           // 目標体重の計算に使う BMI（65歳以上は targetBmi〜targetBmiSenior の幅で出します）
+    targetBmiSenior: 25,
+    kcalPerKg: [25, 30],     // 目標体重 1kg あたりの 1日のエネルギー量の目安（軽い活動の方）
+    cardTitle: "体格からの目安",
+    bmiLine: "BMI（体格の指数）：{bmi}",
+    targetLine: "目標体重の目安：{target} kg",
+    kcalLine: "1日のエネルギー量の目安：{kcal} kcal くらい（体をあまり動かさない方の場合）",
+    kcalLineObese: "1日のエネルギー量の目安：{kcal} kcal くらいまで（体重をへらすときの目安）",   // BMI が obeseBmi 以上の人（70歳以上は guidanceBmi 以上の人）に出す文（目標体重×kcalPerKg の小さいほう）
+    kcalObeseHideIf: ["alb"],   // ここに書いた病名を選んだ人には、上の「体重をへらすときの目安」の行を出しません（「しっかり食べる」助言と逆向きになるため）
+    cardNote: "これは身長と年代から計算した一般的な目安です。ちょうどよい量は、活動量や病気、治療の内容で変わります。主食の量などは、医師・管理栄養士と一緒に決めましょう。",
+    kidneyNote: "腎臓の病気がある方は、体重やエネルギーの量の目安は医師の指示で決まるため、ここには出していません。",   // 腎臓チェックの人には、BMI とこの文だけを出します
+    lowNote: "体重が少なめです（BMI {bmi}）。食事が足りているか、医師・管理栄養士に相談しましょう。「控える」助言よりも、必要な量を食べることが先になる場合があります。",
+    lowNoteKidney: "体重が少なめです（BMI {bmi}）。食事が足りているか、通院先の医師・管理栄養士に相談しましょう。",   // 腎臓チェックの人に出す文
+    ageMsg: "年代も、上の3つから1つ選んでください。",   // 身長・体重を入れて、年代を選ばずに「次へ」を押したときの文
+    inputMsg: "身長（100〜220cm）と体重（20〜250kg）を、数字で入れてください。入れない場合は、両方とも空にしてください。",   // おかしな数字のときの文
+    lowTop: "体重が少なめなので、食事の見直しは、医師・管理栄養士と相談しながら進めましょう。",
+    obeseNote: "BMIが25以上です。体重のことは、医師・管理栄養士に相談できます。",
+    guidanceNote: "BMIが30以上の方は、管理栄養士による栄養指導を受けられる場合があります。受付やスタッフに声をかけてください。"
+  },
 
   // ---------- 腎臓の病気・透析のチェック ----------
   kidney: {
@@ -761,6 +820,7 @@ const DATA = {
     {
       id: "dm_staple", for: ["dm"],
       text: "ごはん・パン・麺などの主食の量は、どのくらいですか？",
+      note: "主食によってエネルギーがちがいます。ごはん茶わん1杯（150g）は約230kcal、食パン6枚切り1枚は約150kcalです。ごはん150gと同じくらいになるのは、6枚切りなら約1枚半です。",
       options: [
         { label: "大盛りやおかわりをすることが多い", level: "review" },
         { label: "ふつう盛りを1人分",               level: "good" },
@@ -922,6 +982,7 @@ const DATA = {
     /* ===== 低アルブミン血症の人に出す質問 ===== */
     {
       id: "alb_amount", for: ["alb"],
+      lowBody: true,   // 体重が少なめ（BMI が低い）の方にも、病名を選んでいなくても出します
       text: "最近、食事の量が減ったと感じますか？",
       options: [
         { label: "かなり減った",       level: "review" },
@@ -930,7 +991,7 @@ const DATA = {
       ],
       good: "食事の量は変わらず食べられています。",
       mid: "食事の量が少し減っています。",
-      review: "食事の量がかなり減っています。食事が減ると、アルブミンが下がりやすくなります。",
+      review: "食事の量がかなり減っています。食事が減ると、体重や筋肉が減りやすく、血液のたんぱく質（アルブミン）も下がりやすくなります。",
       tip: "1回に食べられる量が少ないときは、3回の食事にくわえて、お菓子ではなく軽い食事を1〜2回たして、1日4〜5回に分けて食べましょう。",
       kidneyTip: "腎臓の病気があるため、食事の量は医師の指示に従ってください。",
       priority: 5,
@@ -953,13 +1014,15 @@ const DATA = {
     },
     {
       id: "alb_weight", for: ["alb"],
+      lowBody: true,   // 体重が少なめ（BMI が低い）の方にも、病名を選んでいなくても出します
       text: "この半年くらいで、体重が減りましたか？",
+      note: "ダイエットなどで、自分でへらした場合はのぞきます。",
       options: [
         { label: "2〜3kg以上減った",       level: "review" },
         { label: "少し減った（1〜2kg）",   level: "mid" },
         { label: "変わらない・増えた",     level: "good" }
       ],
-      good: "体重は保てています。",
+      good: "思いがけない体重の減りはありません。",
       mid: "体重が少し減っています。",
       review: "体重がはっきり減っています。食事が足りていないサインかもしれません。",
       tip: "体重が減っているときは、早めに医師・管理栄養士に相談しましょう。週に1回、体重をはかって記録しておくと役立ちます。",
@@ -978,7 +1041,8 @@ const DATA = {
   let state = freshState();
   function freshState() {
     return {
-      screen: "start",        // "start" → "conditions" → "question" → "result"
+      screen: "start",        // "start" → "conditions" → "body" → "question" → "result"
+      body: { h: "", w: "", age: "" },   // 身長(cm)・体重(kg)・年代（入れなくてもよい）
       conds: [],              // 選んだ病名の id
       kidney: false,          // 腎臓の病気・透析のチェック
       qIndex: 0,              // いま何問目か（0 から）
@@ -1009,11 +1073,37 @@ const DATA = {
   function condById(id) {
     return DATA.conditions.find(function (c) { return c.id === id; });
   }
-  // 今回出す質問の一覧（選んだ病名と腎臓のチェックで決まります）
+  // 体格の計算（身長と体重が正しく入っているときだけ。入っていなければ null）
+  function bodyInfo() {
+    const B = DATA.body, h = parseFloat(state.body.h), w = parseFloat(state.body.w);
+    if (!(h >= 100 && h <= 220) || !(w >= 20 && w <= 250)) return null;
+    // BMI は小数1けたに丸めてから、判定にも表示にも使います（画面の数字と判定が食いちがわないように）
+    const m = h / 100, bmi = Math.round(w / (m * m) * 10) / 10;
+    const senior = state.body.age === "65" || state.body.age === "70";
+    const tLo = B.targetBmi * m * m, tHi = (senior ? B.targetBmiSenior : B.targetBmi) * m * m;
+    const r50 = function (x) { return Math.round(x / 50) * 50; };
+    // 「へらすときの目安」を出す人：BMI が obeseBmi 以上。ただし 70歳以上は guidanceBmi 以上のときだけ（やせすぎを防ぐため）
+    const cut = bmi >= B.obeseBmi && !(state.body.age === "70" && bmi < B.guidanceBmi);
+    return {
+      bmi: bmi, bmiText: bmi.toFixed(1),
+      low: bmi < B.lowBmi || (state.body.age === "70" && bmi < B.lowBmi70),
+      obese: bmi >= B.obeseBmi, guidance: bmi >= B.guidanceBmi, cut: cut,
+      target: senior ? Math.round(tLo) + "〜" + Math.round(tHi) : String(Math.round(tLo)),
+      // 「へらすときの目安」を出す人は、目標体重×25kcal まで（肥満症の食事療法の目安）。それ以外は 25〜30kcal の幅
+      kcal: cut
+        ? (senior ? r50(tLo * B.kcalPerKg[0]).toLocaleString("ja-JP") + "〜" : "") + r50(tHi * B.kcalPerKg[0]).toLocaleString("ja-JP")
+        : r50(tLo * B.kcalPerKg[0]).toLocaleString("ja-JP") + "〜" + r50(tHi * B.kcalPerKg[1]).toLocaleString("ja-JP")
+    };
+  }
+  function isLowBody() { const b = bodyInfo(); return !!(b && b.low); }
+
+  // 今回出す質問の一覧（選んだ病名・腎臓のチェック・体格で決まります）
   function activeQuestions() {
+    const low = isLowBody();
     return DATA.questions.filter(function (q) {
       if (state.kidney && q.kidney === "skip") return false;
       if (q.hideIf && q.hideIf.some(function (id) { return state.conds.indexOf(id) >= 0; })) return false;
+      if (q.lowBody && low) return true;
       const fl = forList(q);
       if (fl.indexOf("common") >= 0) return true;
       return fl.some(function (id) { return state.conds.indexOf(id) >= 0; });
@@ -1087,13 +1177,16 @@ const DATA = {
       // 腎臓向けの文（kidneyTip）は、kidneyFirst: true の項目だけ候補にします
       if ((!useKidneyTip || q.kidneyFirst) && item.tip && isBetter(item, best)) best = item;
     });
-    return { sections: sections, best: topHeld ? null : best, reviewCount: reviewCount };
+    // 体重が少なめの人には、top: true の項目（食事の量・体重の変化）以外を「まず1つ」に選びません（「控える」助言も「食べる」助言も。食事の量・体重の項目が選ばれたときは、そのまま出します）
+    const lowHeld = isLowBody() && !topHeld && !!best && !best.top;
+    return { sections: sections, best: (topHeld || lowHeld) ? null : best, reviewCount: reviewCount, lowHeld: lowHeld };
   }
 
   // ---------- 画面の描き方 ----------
   function render() {
     if (state.screen === "start") renderStart();
     else if (state.screen === "conditions") renderConditions();
+    else if (state.screen === "body") renderBody();
     else if (state.screen === "question") renderQuestion();
     else renderResult();
     renderFooter();
@@ -1151,9 +1244,44 @@ const DATA = {
     html += '<p class="note">あてはまるものがない方も、そのまま「次へ」で進めます。</p>';
     html += '<div class="btn-row">' +
       '<button class="btn secondary back" data-action="back">もどる</button>' +
+      '<button class="btn primary" data-action="to-body">次へ</button>' +
+    '</div>';
+    $screen.innerHTML = html;
+  }
+
+  // 体格（身長・体重・年代）を入れる画面。入れなくても進めます
+  function renderBody() {
+    setProgress("", null);
+    bodyMsgKind = "";
+    const B = DATA.body, b = state.body;
+    let html =
+      '<div class="card">' +
+        '<h2 data-focus>' + esc(B.title) + '</h2>' +
+        '<p>' + esc(B.lead) + '</p>' +
+      '</div>' +
+      '<label class="field"><span>身長</span><input id="bodyH" type="number" inputmode="decimal" min="100" max="220" step="0.1" value="' + esc(b.h) + '" autocomplete="off"><span>cm</span></label>' +
+      '<label class="field"><span>体重</span><input id="bodyW" type="number" inputmode="decimal" min="20" max="250" step="0.1" value="' + esc(b.w) + '" autocomplete="off"><span>kg</span></label>' +
+      '<p class="field-title">年代</p>';
+    B.ages.forEach(function (a) {
+      const on = b.age === a.id;
+      html += '<button class="btn option' + (on ? ' selected' : '') + '" data-action="pick-age" data-id="' + esc(a.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(a.label) + '</button>';
+    });
+    html += '<p class="note warn" id="bodyMsg" role="alert"></p>';
+    html += '<div class="btn-row">' +
+      '<button class="btn secondary back" data-action="back">もどる</button>' +
       '<button class="btn primary" data-action="to-questions">次へ</button>' +
     '</div>';
     $screen.innerHTML = html;
+  }
+  // 入力らんの数字を覚えます（画面を移るとき）。おかしな数字のときは false を返します
+  function readBody() {
+    const h = document.getElementById("bodyH"), w = document.getElementById("bodyW");
+    if (!h || !w) return true;
+    state.body.h = h.value.trim(); state.body.w = w.value.trim();
+    // 数字として読めない文字（「-」だけ、全角の数字など）が入っているときは、空と同じにせず、案内を出します
+    if ((h.validity && h.validity.badInput) || (w.validity && w.validity.badInput)) return false;
+    if (state.body.h === "" && state.body.w === "") return true;
+    return !!bodyInfo();
   }
 
   function renderQuestion() {
@@ -1215,6 +1343,9 @@ const DATA = {
   function renderResult() {
     setProgress("結果", null);
     const r = evaluate();
+    const bi = bodyInfo();
+    // 腎臓チェックの人、体重が少なめの人、BMI が 25 以上の人には、全部 ◎ でも「このまま続けましょう」とは出しません
+    const plain = state.kidney || !!(bi && (bi.low || bi.obese));
     let html = '';
 
     // 一番上：まず1つ取り組むこと（キャラクターが下のカードを指さします）
@@ -1224,13 +1355,16 @@ const DATA = {
       html += '<div class="label">まず1つ、取り組んでみましょう</div>' +
         '<p class="big">' + esc(r.best.tip) + '</p>' +
         '<p class="why">' + esc(r.best.text) + '</p>';
+    } else if (r.lowHeld) {
+      html += '<div class="label">まず1つ、取り組んでみましょう</div>' +
+        '<p class="big">' + esc(DATA.body.lowTop) + '</p>';
     } else if (r.reviewCount > 0) {
       html += '<div class="label">まず1つ、取り組んでみましょう</div>' +
         '<p class="big">見直したいところは、医師・管理栄養士と相談しながら進めましょう。</p>';
     } else {
       html += '<div class="label">チェックの結果</div>' +
-        // 腎臓チェックのときは、野菜・たんぱく質・水分などを質問していないので、「このまま続けましょう」とは出しません
-        '<p class="big">' + (state.kidney
+        // 腎臓チェックのとき（野菜・たんぱく質・水分などを質問していない）と、体重が少なめ・BMI 25 以上のときは、「このまま続けましょう」とは出しません
+        '<p class="big">' + (plain
           ? '今回の質問では、見直したいところは見つかりませんでした。'
           : '見直したいところは見つかりませんでした。今の食習慣をこのまま続けましょう。') + '</p>';
     }
@@ -1251,6 +1385,23 @@ const DATA = {
       const c = condById(id);
       if (c && c.topNote) html += '<div class="top-note" role="note">' + esc(c.topNote) + '</div>';
     });
+
+    // 体格からの目安（身長と体重を入れた人だけ）
+    if (bi) {
+      const B = DATA.body;
+      const fill = function (t) { return esc(t).replace("{bmi}", bi.bmiText).replace("{target}", bi.target).replace("{kcal}", bi.kcal); };
+      // 「へらすときの目安」を出さない病名（kcalObeseHideIf）を選んでいるか
+      const hideKcal = bi.cut && (B.kcalObeseHideIf || []).some(function (id) { return state.conds.indexOf(id) >= 0; });
+      if (bi.low) html += '<div class="top-note" role="note">' + fill(state.kidney ? B.lowNoteKidney : B.lowNote) + '</div>';
+      if (bi.guidance) html += '<div class="top-note" role="note">' + fill(B.guidanceNote) + '</div>';
+      else if (bi.obese) html += '<div class="top-note" role="note">' + fill(B.obeseNote) + '</div>';
+      html += '<div class="card body-card"><h3>' + esc(B.cardTitle) + '</h3>' +
+        '<p>' + fill(B.bmiLine) + '</p>' +
+        // 腎臓チェックの人には、目標体重・エネルギー量は出しません（医師の指示で決まるため）
+        (state.kidney ? '' : '<p>' + fill(B.targetLine) + '</p>' +
+          (hideKcal ? '' : '<p>' + fill(bi.cut ? B.kcalLineObese : B.kcalLine) + '</p>')) +
+        '<p class="muted">' + esc(state.kidney ? B.kidneyNote : B.cardNote) + '</p></div>';
+    }
 
     // 選んだ病名
     html += '<div class="card"><h3>選んだ病名</h3><div class="summary-chips">';
@@ -1275,7 +1426,7 @@ const DATA = {
       html += '<div class="card warn-card"><h3>見直したいところ ▲</h3>';
       html += sec.review.length
         ? '<ul class="result-list">' + sec.review.map(resultItemHtml).join('') + '</ul>'
-        : '<p class="empty">' + (state.kidney
+        : '<p class="empty">' + (plain
             ? '今回の質問では、見直したいところはありませんでした。'
             : '見直したいところはありませんでした。このまま続けましょう。') + '</p>';
       html += '</div>';
@@ -1309,6 +1460,7 @@ const DATA = {
     busyTimer = setTimeout(function () { busy = false; }, ms || 600);
   }
   let lastToggle = "", lastToggleAt = 0;   // 病名のチェックで、最後に押したボタンと時刻
+  let bodyMsgKind = "";                    // 体格の画面に、いま出している案内の種類（"input"＝数字の案内、"age"＝年代の案内、""＝なし）
 
   // 「最初からやり直す」は、まちがって押しても回答が消えないよう、2回押してはじめて消します
   const RESET_LABEL = '最初からやり直す<span class="ph">（回答を消します）</span>';
@@ -1351,7 +1503,33 @@ const DATA = {
       // 画面は描き直さず、押したボタンだけを書きかえます（描き直すと、いちばん上までもどってしまうため）
       btn.classList.toggle("selected", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
+    } else if (action === "to-body") {
+      pause(); state.screen = "body"; render();
+    } else if (action === "pick-age") {
+      // 年代は、押したものを選びます（もう一度押すと消えます）
+      const id = btn.getAttribute("data-id");
+      // 同じボタンを 0.5 秒以内に続けて押したときは、1回として扱います（病名のチェックと同じ）
+      const now = Date.now(), since = now - lastToggleAt;
+      if (lastToggle === "age:" + id && since >= 0 && since < 500) return;
+      lastToggle = "age:" + id; lastToggleAt = now;
+      state.body.age = state.body.age === id ? "" : id;
+      // 年代の案内が出ていたら消します（数字の案内は、数字を直すまで消しません）
+      if (state.body.age && bodyMsgKind === "age") { bodyMsgKind = ""; document.getElementById("bodyMsg").textContent = ""; }
+      $screen.querySelectorAll('[data-action="pick-age"]').forEach(function (b2) {
+        const on = b2.getAttribute("data-id") === state.body.age;
+        b2.classList.toggle("selected", on); b2.setAttribute("aria-pressed", on ? "true" : "false");
+      });
     } else if (action === "to-questions") {
+      // 進めないときは、理由を「次へ」のすぐ上に出します（一度消してから入れ直すので、読み上げソフトでも毎回読まれます）
+      const say = function (kind, t) {
+        const m = document.getElementById("bodyMsg");
+        m.textContent = ""; bodyMsgKind = kind;
+        // 待っているあいだに年代が選ばれたとき・画面が変わったときは、文を入れません
+        setTimeout(function () { const m2 = document.getElementById("bodyMsg"); if (m2 && bodyMsgKind === kind) m2.textContent = t; }, 50);
+      };
+      if (!readBody()) { say("input", DATA.body.inputMsg); return; }
+      // 身長・体重を入れた人には、年代も選んでもらいます（年代で「体重が少なめ」の線引きと目標体重が変わるため）
+      if (bodyInfo() && !state.body.age) { say("age", DATA.body.ageMsg); return; }
       pause(); state.screen = "question"; state.qIndex = 0; render();
     } else if (action === "answer") {
       const q = qs[state.qIndex];
@@ -1367,7 +1545,9 @@ const DATA = {
     } else if (action === "back") {
       pause(state.screen === "question" && state.qIndex > 0 ? 400 : 600);
       if (state.screen === "question") {
-        if (state.qIndex > 0) state.qIndex--; else state.screen = "conditions";
+        if (state.qIndex > 0) state.qIndex--; else state.screen = "body";
+      } else if (state.screen === "body") {
+        readBody(); state.screen = "conditions";
       } else if (state.screen === "conditions") {
         state.screen = "start";
       }
