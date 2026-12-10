@@ -71,6 +71,7 @@ function oracle(DATA, conds, kidney, answers) {
       $('[data-action="start"]').click(); await tick(); await tick();
       for (const c of sc.conds) { $(`[data-action="toggle-cond"][data-id="${c}"]`).click(); await tick(); }
       if (sc.kidney) { $('[data-action="toggle-kidney"]').click(); await tick(); }
+      $('[data-action="to-body"]').click(); await tick(); await tick();   // 体格は入れずに進む
       $('[data-action="to-questions"]').click(); await tick(); await tick();
       const asked = [], answers = {}, progress = [];
       let guard = 0;

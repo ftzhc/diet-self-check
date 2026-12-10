@@ -73,6 +73,10 @@ async function setScale(page, scale) {
       for (const id of ['ht', 'dl', 'dm', 'ua', 'ida', 'alb']) await page.click(`[data-action="toggle-cond"][data-id="${id}"]`);
       const back = await page.evaluate(() => { const b = document.querySelector('.btn.back'); const cs = getComputedStyle(b); return { h: b.getBoundingClientRect().height, one: parseFloat(cs.fontSize) * 1.6 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 4 }; });
       check(back.h <= Math.max(64, back.one) + 1, `病名の画面 幅${w} 文字×${scale}: 「もどる」が2行に折れている（高さ ${Math.round(back.h)}px）`);
+      await page.click('[data-action="to-body"]'); await page.waitForTimeout(40); await setScale(page, scale);
+      const bodyScr = await page.evaluate(() => ({ sx: document.documentElement.scrollWidth - document.documentElement.clientWidth, minH: Math.min(...Array.from(document.querySelectorAll('.field input, .btn')).map(b => b.getBoundingClientRect().height)) }));
+      check(bodyScr.sx <= 0 && bodyScr.minH >= 48, `体格の画面 幅${w} 文字×${scale}: はみ出し ${bodyScr.sx}px・高さ ${Math.round(bodyScr.minH)}px`);
+      await page.fill('#bodyH', '150'); await page.fill('#bodyW', '85');
       await page.click('[data-action="to-questions"]'); await page.waitForTimeout(40);
       let guard = 0;
       while ((await page.textContent('#progressText')) !== '結果' && guard++ < 40) {

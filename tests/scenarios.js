@@ -60,6 +60,18 @@ const scenarios = [
     top: '水分の量を決められている方は、お酒もその量に数えます。' },
   { name: 'S 病名なしでお酒が多い（腎臓向けの文は出ない）', conds: [], a: { alcohol: 'ほぼ毎日、2杯以上' },
     top: 'お酒は1日1杯（ビールなら中びん1本）まで、女性はその半分までを目安に', not: ['お酒もその量に数えます'], n: 8 },
+  { name: 'T 体格を入れる：ふつうの体格（目安が出る）', conds: [], body: { h: 170, w: 65, age: 'u65' }, a: { sweet: 'ほぼ毎日' },
+    top: '甘い飲み物は、無糖のお茶や水にかえましょう', has: ['BMI（体格の指数）：22.5', '目標体重の目安：64 kg', '1,600〜1,900 kcal'], not: ['体重が少なめです', 'BMIが25以上', 'BMIが30以上'], n: 8 },
+  { name: 'U 体格を入れる：体重が少なめ（控える助言を先頭に出さない）', conds: [], body: { h: 160, w: 45, age: 'u65' }, a: { snack: '1日に2回以上' },
+    top: '体重が少なめなので、食事の見直しは、医師・管理栄養士と相談しながら進めましょう。', has: ['体重が少なめです（BMI 17.6）', '間食の回数が多くなっています'], n: 10 },
+  { name: 'V 体格を入れる：体重が少なめで食事量も減った（食事量の助言が先頭）', conds: [], body: { h: 160, w: 45, age: 'u65' }, a: { snack: '1日に2回以上', alb_amount: 'かなり減った' },
+    top: '3回の食事にくわえて、お菓子ではなく軽い食事を1〜2回たして', n: 10 },
+  { name: 'W 体格を入れる：70歳以上で BMI 19.5（少なめの扱い）＋腎臓', conds: [], kidney: true, body: { h: 160, w: 50, age: '70' }, a: { alb_weight: '2〜3kg以上減った' },
+    top: CONSULT, has: ['体重が少なめです（BMI 19.5）', '目標体重の目安：56〜64 kg', '腎臓の病気がある方は、エネルギーや食事の量は医師の指示が優先です。'], not: ['軽い食事を1〜2回たして'], n: 9 },
+  { name: 'X 体格を入れる：BMI 30 以上（栄養指導の案内）', conds: ['dm'], body: { h: 160, w: 80, age: '65' }, a: { dm_staple: '大盛り' },
+    top: '大盛り・おかわりは控えましょう', has: ['BMIが30以上の方は、管理栄養士による栄養指導を受けられる場合があります', '1,400〜1,600 kcal くらいまで（体重をへらすときの目安）'], not: ['体重が少なめです'], n: 12 },
+  { name: 'Y 体格を入れる：BMI 25〜30', conds: [], body: { h: 160, w: 70 }, a: {},
+    top: '見直したいところは見つかりませんでした', has: ['BMIが25以上です', '1日のエネルギー量の目安：1,400 kcal くらいまで'], not: ['BMIが30以上'], n: 8 },
 ];
 
 (async () => {
@@ -81,6 +93,11 @@ const scenarios = [
     await tap('[data-action="start"]');
     for (const c of sc.conds) await page.click(`[data-action="toggle-cond"][data-id="${c}"]`);
     if (sc.kidney) await page.click('[data-action="toggle-kidney"]');
+    await tap('[data-action="to-body"]');
+    if (sc.body) {   // 体格を入れる例
+      await page.fill('#bodyH', String(sc.body.h)); await page.fill('#bodyW', String(sc.body.w));
+      if (sc.body.age) await page.click(`[data-action="pick-age"][data-id="${sc.body.age}"]`);
+    }
     await tap('[data-action="to-questions"]');
     let count = 0;
     while ((await page.textContent('#progressText')) !== '結果' && count < 40) {
@@ -104,6 +121,19 @@ const scenarios = [
     const foot = await page.textContent('#footer');
     check(body.includes('この結果を受付や栄養指導のときにスタッフに見せてください') && foot.includes('このチェックは診断ではありません') && foot.includes('医師・管理栄養士確認：'), '下の決まりの表示');
   }
+
+  // 体格のらんに、おかしな数字を入れると先に進まない。片方だけ空でも進まない
+  await page.goto(URL); await tap('[data-action="start"]'); await tap('[data-action="to-body"]');
+  await page.fill('#bodyH', '17'); await page.fill('#bodyW', '60'); await tap('[data-action="to-questions"]');
+  check(!!(await page.$('#bodyH')) && (await page.textContent('#bodyMsg')).includes('数字で入れてください'), '体格：おかしな数字では進まず、案内が出る');
+  await page.fill('#bodyH', '165'); await page.fill('#bodyW', ''); await tap('[data-action="to-questions"]');
+  check(!!(await page.$('#bodyH')), '体格：体重だけ空では進まない');
+  await page.fill('#bodyW', '60'); await tap('[data-action="to-questions"]');
+  check((await page.textContent('#progressText')).startsWith('1/'), '体格：正しく入れると質問に進む');
+  await tap('[data-action="back"]');
+  check((await page.inputValue('#bodyH')) === '165' && (await page.inputValue('#bodyW')) === '60', '体格：もどると、入れた数字が残っている');
+  await tap('[data-action="to-questions"]');
+  while ((await page.textContent('#progressText')) !== '結果') { await page.locator('.btn.option').first().click(); await page.waitForTimeout(90); }
 
   // お酒の質問の補足（女性の数え方）
   const note = await page.evaluate(() => DATA.questions.find(q => q.id === 'alcohol').note);
