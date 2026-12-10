@@ -1177,7 +1177,7 @@ const DATA = {
       // 腎臓向けの文（kidneyTip）は、kidneyFirst: true の項目だけ候補にします
       if ((!useKidneyTip || q.kidneyFirst) && item.tip && isBetter(item, best)) best = item;
     });
-    // 体重が少なめの人には、「控える」助言を「まず1つ」に選びません（食事の量・体重の項目が選ばれたときは、そのまま出します）
+    // 体重が少なめの人には、top: true の項目（食事の量・体重の変化）以外を「まず1つ」に選びません（「控える」助言も「食べる」助言も。食事の量・体重の項目が選ばれたときは、そのまま出します）
     const lowHeld = isLowBody() && !topHeld && !!best && !best.top;
     return { sections: sections, best: (topHeld || lowHeld) ? null : best, reviewCount: reviewCount, lowHeld: lowHeld };
   }
@@ -1362,7 +1362,7 @@ const DATA = {
         '<p class="big">見直したいところは、医師・管理栄養士と相談しながら進めましょう。</p>';
     } else {
       html += '<div class="label">チェックの結果</div>' +
-        // 腎臓チェックのときは、野菜・たんぱく質・水分などを質問していないので、「このまま続けましょう」とは出しません
+        // 腎臓チェックのとき（野菜・たんぱく質・水分などを質問していない）と、体重が少なめ・BMI 25 以上のときは、「このまま続けましょう」とは出しません
         '<p class="big">' + (plain
           ? '今回の質問では、見直したいところは見つかりませんでした。'
           : '見直したいところは見つかりませんでした。今の食習慣をこのまま続けましょう。') + '</p>';
