@@ -72,6 +72,10 @@ const state = page => page.evaluate(() => ({
       // 4) 「次へ」を2回 → 1問目のまま、何も答えていない
       await doubleTap(page, '[data-action="to-body"]', gap);
       check(await page.evaluate(() => !!document.getElementById('bodyH')), `${tag} 次へ2回: 体格の画面で止まらない`);
+      // 年代を2回 → 選ばれたまま（続けて押しても消えない）
+      await doubleTap(page, '[data-action="pick-age"][data-id="70"]', gap);
+      const age = await page.evaluate(() => Array.from(document.querySelectorAll('[data-action="pick-age"][aria-pressed="true"]')).map(b => b.getAttribute('data-id')));
+      check(JSON.stringify(age) === '["70"]', `${tag} 年代2回: 選ばれている年代 ${JSON.stringify(age)}`);
       await doubleTap(page, '[data-action="to-questions"]', gap);
       s = await state(page);
       check(/^1\//.test(s.progress) && !s.answered, `${tag} 次へ2回: ${s.progress} 回答ずみ=${s.answered}`);

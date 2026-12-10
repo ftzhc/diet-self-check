@@ -77,6 +77,11 @@ async function setScale(page, scale) {
       const bodyScr = await page.evaluate(() => ({ sx: document.documentElement.scrollWidth - document.documentElement.clientWidth, minH: Math.min(...Array.from(document.querySelectorAll('.field input, .btn')).map(b => b.getBoundingClientRect().height)) }));
       check(bodyScr.sx <= 0 && bodyScr.minH >= 48, `体格の画面 幅${w} 文字×${scale}: はみ出し ${bodyScr.sx}px・高さ ${Math.round(bodyScr.minH)}px`);
       await page.fill('#bodyH', '150'); await page.fill('#bodyW', '85');
+      // 年代を選ばずに「次へ」→ 案内の文が出た状態でも、はみ出さない
+      await page.click('[data-action="to-questions"]'); await page.waitForTimeout(60);
+      const msgScr = await page.evaluate(() => { const m = document.getElementById('bodyMsg'); return { has: !!m && m.textContent.length > 0, sx: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+      check(msgScr.has && msgScr.sx <= 0, `体格の画面（案内の文あり） 幅${w} 文字×${scale}: 文 ${msgScr.has}・はみ出し ${msgScr.sx}px`);
+      await page.click('[data-action="pick-age"][data-id="70"]');
       await page.click('[data-action="to-questions"]'); await page.waitForTimeout(40);
       let guard = 0;
       while ((await page.textContent('#progressText')) !== '結果' && guard++ < 40) {
