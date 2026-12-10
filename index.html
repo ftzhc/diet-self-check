@@ -1252,6 +1252,7 @@ const DATA = {
   // 体格（身長・体重・年代）を入れる画面。入れなくても進めます
   function renderBody() {
     setProgress("", null);
+    bodyMsgKind = "";
     const B = DATA.body, b = state.body;
     let html =
       '<div class="card">' +
@@ -1459,6 +1460,7 @@ const DATA = {
     busyTimer = setTimeout(function () { busy = false; }, ms || 600);
   }
   let lastToggle = "", lastToggleAt = 0;   // 病名のチェックで、最後に押したボタンと時刻
+  let bodyMsgKind = "";                    // 体格の画面に、いま出している案内の種類（"input"＝数字の案内、"age"＝年代の案内、""＝なし）
 
   // 「最初からやり直す」は、まちがって押しても回答が消えないよう、2回押してはじめて消します
   const RESET_LABEL = '最初からやり直す<span class="ph">（回答を消します）</span>';
@@ -1511,21 +1513,23 @@ const DATA = {
       if (lastToggle === "age:" + id && since >= 0 && since < 500) return;
       lastToggle = "age:" + id; lastToggleAt = now;
       state.body.age = state.body.age === id ? "" : id;
-      if (state.body.age) document.getElementById("bodyMsg").textContent = "";
+      // 年代の案内が出ていたら消します（数字の案内は、数字を直すまで消しません）
+      if (state.body.age && bodyMsgKind === "age") { bodyMsgKind = ""; document.getElementById("bodyMsg").textContent = ""; }
       $screen.querySelectorAll('[data-action="pick-age"]').forEach(function (b2) {
         const on = b2.getAttribute("data-id") === state.body.age;
         b2.classList.toggle("selected", on); b2.setAttribute("aria-pressed", on ? "true" : "false");
       });
     } else if (action === "to-questions") {
       // 進めないときは、理由を「次へ」のすぐ上に出します（一度消してから入れ直すので、読み上げソフトでも毎回読まれます）
-      const say = function (t) {
+      const say = function (kind, t) {
         const m = document.getElementById("bodyMsg");
-        m.textContent = "";
-        setTimeout(function () { const m2 = document.getElementById("bodyMsg"); if (m2) m2.textContent = t; }, 50);
+        m.textContent = ""; bodyMsgKind = kind;
+        // 待っているあいだに年代が選ばれたとき・画面が変わったときは、文を入れません
+        setTimeout(function () { const m2 = document.getElementById("bodyMsg"); if (m2 && bodyMsgKind === kind) m2.textContent = t; }, 50);
       };
-      if (!readBody()) { say(DATA.body.inputMsg); return; }
+      if (!readBody()) { say("input", DATA.body.inputMsg); return; }
       // 身長・体重を入れた人には、年代も選んでもらいます（年代で「体重が少なめ」の線引きと目標体重が変わるため）
-      if (bodyInfo() && !state.body.age) { say(DATA.body.ageMsg); return; }
+      if (bodyInfo() && !state.body.age) { say("age", DATA.body.ageMsg); return; }
       pause(); state.screen = "question"; state.qIndex = 0; render();
     } else if (action === "answer") {
       const q = qs[state.qIndex];

@@ -90,6 +90,10 @@ const scenarios = [
     top: '3回の食事にくわえて、お菓子ではなく軽い食事を1〜2回たして', has: ['BMIが25以上です', '目標体重の目安：56〜64 kg', '血液のたんぱく質（アルブミン）も下がりやすくなります'], not: ['体重をへらすとき', 'kcal'] },
   { name: 'Z8 体格：低アルブミン血症＋ふつうの体格（エネルギー量の幅は出す）', conds: ['alb'], body: { h: 160, w: 55, age: '65' }, a: {},
     top: '見直したいところは見つかりませんでした。今の食習慣をこのまま続けましょう。', has: ['BMI（体格の指数）：21.5', '1,400〜1,900 kcal くらい（体をあまり動かさない方の場合）'], not: ['体重をへらすとき'] },
+  { name: 'Z8b 体格：低アルブミン血症＋70歳以上で BMI 25〜30（ふつうの幅が出る）', conds: ['alb'], body: { h: 160, w: 70, age: '70' }, a: { alb_amount: 'かなり減った' },
+    top: '3回の食事にくわえて、お菓子ではなく軽い食事を1〜2回たして', has: ['BMIが25以上です', '1,400〜1,900 kcal くらい（体をあまり動かさない方の場合）'], not: ['体重をへらすとき'] },
+  { name: 'Z8c 体格：BMI 25 以上で、病名の▲が空（「このまま続けましょう」と出さない）', conds: ['ht'], body: { h: 160, w: 70, age: 'u65' }, a: { snack: '1日に2回以上' },
+    top: '間食', has: ['今回の質問では、見直したいところはありませんでした。'], not: ['見直したいところはありませんでした。このまま続けましょう'] },
   { name: 'Z9 体格：70歳以上で BMI 25〜30（へらす目安ではなく、ふつうの幅）', conds: [], body: { h: 150, w: 57, age: '70' }, a: {},
     top: PLAIN, has: ['BMI（体格の指数）：25.3', 'BMIが25以上です', '1,250〜1,700 kcal くらい（体をあまり動かさない方の場合）'], not: ['体重をへらすとき', 'BMIが30以上'], n: 8 },
   { name: 'Z10 体格：70歳以上で BMI 30 以上（へらす目安を出す）', conds: [], body: { h: 150, w: 68, age: '70' }, a: {},
@@ -162,6 +166,10 @@ const scenarios = [
   await page.goto(URL); await tap('[data-action="start"]'); await tap('[data-action="to-body"]');
   await page.fill('#bodyH', '17'); await page.fill('#bodyW', '60'); await tap('[data-action="to-questions"]');
   check(!!(await page.$('#bodyH')) && (await page.textContent('#bodyMsg')).includes('数字で入れてください'), '体格：おかしな数字では進まず、案内が出る');
+  await tap('[data-action="pick-age"][data-id="65"]');
+  check((await page.textContent('#bodyMsg')).includes('数字で入れてください'), '体格：年代を選んでも、数字の案内は消えない');
+  await page.waitForTimeout(600);   // 同じボタンを続けて押すと1回として扱われるので、少し待つ
+  await tap('[data-action="pick-age"][data-id="65"]');   // 年代を外して、もとにもどす
   await page.fill('#bodyH', '165'); await page.fill('#bodyW', ''); await tap('[data-action="to-questions"]');
   check(!!(await page.$('#bodyH')), '体格：体重だけ空では進まない');
   await page.fill('#bodyW', '60'); await tap('[data-action="to-questions"]');
